@@ -1,0 +1,129 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "saude-api",
+  "name": "Saúde da API",
+  "summary": "A cada 15 minutos, mede o tempo de resposta e registra lentidão ou indisponibilidade.",
+  "category": "Monitoramento",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "horario",
+      "type": "trigger.schedule",
+      "label": "A cada 15 minutos",
+      "position": {
+        "x": 0,
+        "y": 170
+      },
+      "config": {
+        "cron": "*/15 * * * *",
+        "timezone": "America/Sao_Paulo",
+        "missed": "skip",
+        "overlap": "skip",
+        "sample": {}
+      }
+    },
+    {
+      "id": "medir",
+      "type": "action.http",
+      "label": "Medir a API",
+      "position": {
+        "x": 320,
+        "y": 170
+      },
+      "config": {
+        "connectionKey": "demo",
+        "method": "GET",
+        "path": "/status",
+        "as": "medicao"
+      }
+    },
+    {
+      "id": "tempo",
+      "type": "flow.if",
+      "label": "Demorou mais de 800 ms?",
+      "position": {
+        "x": 640,
+        "y": 100
+      },
+      "config": {
+        "path": "medicaoMeta.duracaoMs",
+        "op": "gt",
+        "value": 800
+      }
+    },
+    {
+      "id": "lento",
+      "type": "action.record",
+      "label": "Registrar lentidão",
+      "position": {
+        "x": 960,
+        "y": 0
+      },
+      "config": {
+        "list": "lento"
+      }
+    },
+    {
+      "id": "meta",
+      "type": "action.record",
+      "label": "Registrar dentro da meta",
+      "position": {
+        "x": 960,
+        "y": 170
+      },
+      "config": {
+        "list": "dentro-da-meta"
+      }
+    },
+    {
+      "id": "fora",
+      "type": "action.record",
+      "label": "Registrar indisponibilidade",
+      "position": {
+        "x": 640,
+        "y": 340
+      },
+      "config": {
+        "list": "indisponibilidade"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "horario-out-medir",
+      "source": "horario",
+      "sourcePort": "out",
+      "target": "medir",
+      "targetPort": "in"
+    },
+    {
+      "id": "medir-out-tempo",
+      "source": "medir",
+      "sourcePort": "out",
+      "target": "tempo",
+      "targetPort": "in"
+    },
+    {
+      "id": "medir-error-fora",
+      "source": "medir",
+      "sourcePort": "error",
+      "target": "fora",
+      "targetPort": "in"
+    },
+    {
+      "id": "tempo-true-lento",
+      "source": "tempo",
+      "sourcePort": "true",
+      "target": "lento",
+      "targetPort": "in"
+    },
+    {
+      "id": "tempo-false-meta",
+      "source": "tempo",
+      "sourcePort": "false",
+      "target": "meta",
+      "targetPort": "in"
+    }
+  ]
+}

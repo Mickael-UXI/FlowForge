@@ -1,0 +1,138 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "origem-contatos",
+  "name": "Origem dos contatos",
+  "summary": "Separa os contatos que chegam pelo site, por eventos ou de outras origens.",
+  "category": "Marketing",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "contato",
+      "type": "trigger.webhook",
+      "label": "Receber contato",
+      "position": {
+        "x": 0,
+        "y": 170
+      },
+      "config": {
+        "event": "contato.recebido",
+        "sample": {
+          "nome": "Ana Souza",
+          "origem": "site",
+          "mensagem": "Quero saber mais"
+        }
+      }
+    },
+    {
+      "id": "campos",
+      "type": "data.map",
+      "label": "Guardar nome e origem",
+      "position": {
+        "x": 320,
+        "y": 170
+      },
+      "config": {
+        "fields": {
+          "nome": "nome",
+          "origem": "origem"
+        }
+      }
+    },
+    {
+      "id": "origem",
+      "type": "flow.switch",
+      "label": "De onde veio?",
+      "position": {
+        "x": 640,
+        "y": 170
+      },
+      "config": {
+        "path": "origem",
+        "cases": [
+          {
+            "value": "site",
+            "port": "site"
+          },
+          {
+            "value": "evento",
+            "port": "evento"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site",
+      "type": "action.record",
+      "label": "Contatos do site",
+      "position": {
+        "x": 960,
+        "y": 0
+      },
+      "config": {
+        "list": "contatos-site"
+      }
+    },
+    {
+      "id": "evento",
+      "type": "action.record",
+      "label": "Contatos de eventos",
+      "position": {
+        "x": 960,
+        "y": 170
+      },
+      "config": {
+        "list": "contatos-evento"
+      }
+    },
+    {
+      "id": "outros",
+      "type": "action.record",
+      "label": "Outras origens",
+      "position": {
+        "x": 960,
+        "y": 340
+      },
+      "config": {
+        "list": "contatos-outros"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "contato-out-campos",
+      "source": "contato",
+      "sourcePort": "out",
+      "target": "campos",
+      "targetPort": "in"
+    },
+    {
+      "id": "campos-out-origem",
+      "source": "campos",
+      "sourcePort": "out",
+      "target": "origem",
+      "targetPort": "in"
+    },
+    {
+      "id": "origem-site-site",
+      "source": "origem",
+      "sourcePort": "site",
+      "target": "site",
+      "targetPort": "in"
+    },
+    {
+      "id": "origem-evento-evento",
+      "source": "origem",
+      "sourcePort": "evento",
+      "target": "evento",
+      "targetPort": "in"
+    },
+    {
+      "id": "origem-default-outros",
+      "source": "origem",
+      "sourcePort": "default",
+      "target": "outros",
+      "targetPort": "in"
+    }
+  ]
+}

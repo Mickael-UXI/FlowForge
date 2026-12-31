@@ -1,0 +1,94 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "suporte",
+  "name": "Fila de suporte",
+  "summary": "Pedidos urgentes vão para o plantão; os demais, para a fila geral.",
+  "category": "Atendimento",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "inicio",
+      "type": "trigger.manual",
+      "label": "Abrir chamado",
+      "position": {
+        "x": 0,
+        "y": 100
+      },
+      "config": {
+        "sample": {
+          "assunto": "Sistema fora do ar",
+          "prioridade": "urgente"
+        }
+      }
+    },
+    {
+      "id": "urgencia",
+      "type": "flow.if",
+      "label": "É urgente?",
+      "position": {
+        "x": 320,
+        "y": 100
+      },
+      "config": {
+        "path": "prioridade",
+        "op": "eq",
+        "value": "urgente"
+      }
+    },
+    {
+      "id": "plantao",
+      "type": "action.record",
+      "label": "Enviar ao plantão",
+      "position": {
+        "x": 640,
+        "y": 0
+      },
+      "config": {
+        "list": "plantao"
+      }
+    },
+    {
+      "id": "fila",
+      "type": "action.record",
+      "label": "Enviar à fila geral",
+      "position": {
+        "x": 640,
+        "y": 200
+      },
+      "config": {
+        "list": "fila-geral"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "inicio-out-urgencia",
+      "source": "inicio",
+      "sourcePort": "out",
+      "target": "urgencia",
+      "targetPort": "in"
+    },
+    {
+      "id": "urgencia-true-plantao",
+      "source": "urgencia",
+      "sourcePort": "true",
+      "target": "plantao",
+      "targetPort": "in"
+    },
+    {
+      "id": "urgencia-false-fila",
+      "source": "urgencia",
+      "sourcePort": "false",
+      "target": "fila",
+      "targetPort": "in"
+    },
+    {
+      "id": "urgencia-error-fila",
+      "source": "urgencia",
+      "sourcePort": "error",
+      "target": "fila",
+      "targetPort": "in"
+    }
+  ]
+}

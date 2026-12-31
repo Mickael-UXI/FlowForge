@@ -1,0 +1,65 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "lembrete",
+  "name": "Lembrete em 1 minuto",
+  "summary": "Espera um minuto, mesmo que o servidor reinicie, e registra o lembrete.",
+  "category": "Pessoal",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "inicio",
+      "type": "trigger.manual",
+      "label": "Criar lembrete",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "config": {
+        "sample": {
+          "titulo": "Ligar para o fornecedor"
+        }
+      }
+    },
+    {
+      "id": "espera",
+      "type": "flow.wait",
+      "label": "Aguardar 1 minuto",
+      "position": {
+        "x": 320,
+        "y": 0
+      },
+      "config": {
+        "seconds": 60
+      }
+    },
+    {
+      "id": "registrar",
+      "type": "action.record",
+      "label": "Registrar lembrete",
+      "position": {
+        "x": 640,
+        "y": 0
+      },
+      "config": {
+        "list": "lembretes"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "inicio-out-espera",
+      "source": "inicio",
+      "sourcePort": "out",
+      "target": "espera",
+      "targetPort": "in"
+    },
+    {
+      "id": "espera-out-registrar",
+      "source": "espera",
+      "sourcePort": "out",
+      "target": "registrar",
+      "targetPort": "in"
+    }
+  ]
+}

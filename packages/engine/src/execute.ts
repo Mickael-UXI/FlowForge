@@ -106,7 +106,19 @@ export function evaluateNode(node: FlowNode, data: JsonObject): StepOutcome {
   }
 }
 
-/** A successful response is stored under `as`, keeping the previous fields. */
-export function applyHttpSuccess(data: JsonObject, as: string, body: unknown): JsonObject {
-  return { ...data, [as]: (body === undefined ? null : body) as Json };
+export interface HttpMeta {
+  status: number;
+  duracaoMs: number;
+}
+
+/**
+ * A successful response is stored under `as`, keeping the previous fields.
+ * Its status and duration go to `<as>Meta`, so a condition can use them.
+ */
+export function applyHttpSuccess(data: JsonObject, as: string, body: unknown, meta?: HttpMeta): JsonObject {
+  return {
+    ...data,
+    [as]: (body === undefined ? null : body) as Json,
+    ...(meta ? { [`${as}Meta`]: { status: meta.status, duracaoMs: meta.duracaoMs } } : {}),
+  };
 }

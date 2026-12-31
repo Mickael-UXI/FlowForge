@@ -1,0 +1,141 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "triagem-pedidos",
+  "name": "Triagem de pedidos",
+  "summary": "Pedidos a partir de R$ 500 vão para revisão; se a API falhar, ficam como pendência.",
+  "category": "Vendas",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "evento",
+      "type": "trigger.webhook",
+      "label": "Receber evento",
+      "position": {
+        "x": 0,
+        "y": 170
+      },
+      "config": {
+        "event": "pedido.criado",
+        "sample": {
+          "pedidoId": "P-1042",
+          "totalCentavos": 50000,
+          "canal": "loja"
+        }
+      }
+    },
+    {
+      "id": "valor",
+      "type": "flow.if",
+      "label": "Total de R$ 500 ou mais?",
+      "position": {
+        "x": 320,
+        "y": 170
+      },
+      "config": {
+        "path": "totalCentavos",
+        "op": "gte",
+        "value": 50000
+      }
+    },
+    {
+      "id": "revisar",
+      "type": "action.http",
+      "label": "Solicitar revisão",
+      "position": {
+        "x": 640,
+        "y": 40
+      },
+      "config": {
+        "connectionKey": "demo",
+        "method": "POST",
+        "path": "/revisoes",
+        "as": "revisao",
+        "body": {
+          "pedidoId": "pedidoId",
+          "totalCentavos": "totalCentavos"
+        }
+      }
+    },
+    {
+      "id": "registro-revisao",
+      "type": "action.record",
+      "label": "Registrar em revisão",
+      "position": {
+        "x": 960,
+        "y": 0
+      },
+      "config": {
+        "list": "revisao"
+      }
+    },
+    {
+      "id": "registro-pendencia",
+      "type": "action.record",
+      "label": "Registrar pendência",
+      "position": {
+        "x": 960,
+        "y": 170
+      },
+      "config": {
+        "list": "pendencias"
+      }
+    },
+    {
+      "id": "registro-normal",
+      "type": "action.record",
+      "label": "Registrar pedido normal",
+      "position": {
+        "x": 640,
+        "y": 340
+      },
+      "config": {
+        "list": "normal"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "evento-out-valor",
+      "source": "evento",
+      "sourcePort": "out",
+      "target": "valor",
+      "targetPort": "in"
+    },
+    {
+      "id": "valor-true-revisar",
+      "source": "valor",
+      "sourcePort": "true",
+      "target": "revisar",
+      "targetPort": "in"
+    },
+    {
+      "id": "valor-false-registro-normal",
+      "source": "valor",
+      "sourcePort": "false",
+      "target": "registro-normal",
+      "targetPort": "in"
+    },
+    {
+      "id": "valor-error-registro-pendencia",
+      "source": "valor",
+      "sourcePort": "error",
+      "target": "registro-pendencia",
+      "targetPort": "in"
+    },
+    {
+      "id": "revisar-out-registro-revisao",
+      "source": "revisar",
+      "sourcePort": "out",
+      "target": "registro-revisao",
+      "targetPort": "in"
+    },
+    {
+      "id": "revisar-error-registro-pendencia",
+      "source": "revisar",
+      "sourcePort": "error",
+      "target": "registro-pendencia",
+      "targetPort": "in"
+    }
+  ]
+}

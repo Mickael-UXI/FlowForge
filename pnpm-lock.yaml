@@ -165,6 +165,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@flowforge/engine':
+        specifier: workspace:*
+        version: link:../engine
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
