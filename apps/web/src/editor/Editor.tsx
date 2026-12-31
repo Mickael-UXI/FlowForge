@@ -239,6 +239,7 @@ export function Editor({ flow, onFlow, reload }: { flow: FlowDetail; onFlow: (fl
             <input
               className="name-input"
               value={document.name}
+              title={document.name}
               maxLength={120}
               readOnly={readOnly}
               onChange={(event) => rename(event.target.value)}
@@ -373,19 +374,22 @@ export function Editor({ flow, onFlow, reload }: { flow: FlowDetail; onFlow: (fl
           />
         </aside>
         <div className="editor-steps">
-          <StepList
-            document={document}
-            selected={node?.id}
-            onSelect={(id) => setSelection({ nodes: [id], edges: [] })}
-            onEdit={(id) => {
-              setSelection({ nodes: [id], edges: [] });
-              setTab('config');
-              setPanel('inspector');
-            }}
-            change={draft.change}
-            issues={issues}
-            disabled={readOnly}
-          />
+          {/* Built only when shown: each menu checks every other block, on every edit. */}
+          {panel === 'steps' ? (
+            <StepList
+              document={document}
+              selected={node?.id}
+              onSelect={(id) => setSelection({ nodes: [id], edges: [] })}
+              onEdit={(id) => {
+                setSelection({ nodes: [id], edges: [] });
+                setTab('config');
+                setPanel('inspector');
+              }}
+              change={draft.change}
+              issues={issues}
+              disabled={readOnly}
+            />
+          ) : null}
         </div>
         <div className="editor-canvas" ref={stage}>
           {document.nodes.length ? null : <p className="canvas-empty">Comece arrastando um gatilho para cá, ou clique nele em "Blocos".</p>}
