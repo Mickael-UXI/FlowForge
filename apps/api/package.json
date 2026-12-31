@@ -7,12 +7,12 @@
     "build": "node ../../scripts/bundle.mjs src/main.ts dist/main.js"
   },
   "dependencies": {
-    "@fastify/cookie": "11.1.6",
     "@fastify/helmet": "13.2.1",
     "@fastify/rate-limit": "11.3.1",
     "@fastify/swagger": "9.10.0",
     "@flowforge/connectors": "workspace:*",
     "@flowforge/db": "workspace:*",
+    "@flowforge/demo": "workspace:*",
     "@flowforge/engine": "workspace:*",
     "@flowforge/runtime": "workspace:*",
     "better-auth": "1.7.32",
