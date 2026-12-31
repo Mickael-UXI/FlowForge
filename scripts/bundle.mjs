@@ -1,5 +1,6 @@
 // Bundles one service entry point; workspace sources are inlined, npm packages stay external.
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
+import { builtinModules } from 'node:module';
 import { build } from 'esbuild';
 
 const [entry, outfile] = process.argv.slice(2);
@@ -30,7 +31,8 @@ async function collect(dependencies) {
 }
 await collect(manifest.dependencies);
 
-await build({
+const result = await build({
+  metafile: true,
   entryPoints: [entry],
   outfile,
   bundle: true,
@@ -41,3 +43,18 @@ await build({
   external: [...external].flatMap((name) => [name, `${name}/*`]),
   logLevel: 'info',
 });
+
+/**
+ * pnpm only links what a service declares, so an external import that is missing
+ * from its manifest would build and then fail to start.
+ */
+const imported = Object.values(result.metafile.outputs)
+  .flatMap((output) => output.imports)
+  .filter((item) => item.external && !item.path.startsWith('node:') && !builtinModules.includes(item.path))
+  .map((item) => item.path.split('/').slice(0, item.path.startsWith('@') ? 2 : 1).join('/'));
+const undeclared = [...new Set(imported)].filter((name) => !manifest.dependencies?.[name]).sort();
+if (undeclared.length) {
+  await rm(outfile, { force: true });
+  console.error(`Declare em "dependencies" de ${manifest.name}: ${undeclared.join(', ')}`);
+  process.exit(1);
+}
