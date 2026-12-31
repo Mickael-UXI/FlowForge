@@ -26,6 +26,20 @@ describe('duplicateNodes', () => {
     expect(copied).toHaveLength(1);
     expect(copied[0]).toMatchObject({ source: 'new1', sourcePort: 'true', target: 'new2' });
   });
+
+  it('copies a condition and both of its targets as an independent set (R03)', () => {
+    const original = thresholdFlow();
+    const { document, createdIds } = duplicateNodes(original, ['check', 'review', 'normal'], ids());
+    const copied = document.edges.filter((item) => createdIds.includes(item.source));
+    expect(copied.map((item) => [item.source, item.sourcePort, item.target])).toEqual([
+      ['new1', 'true', 'new2'],
+      ['new1', 'false', 'new3'],
+    ]);
+    expect(new Set([...document.nodes, ...document.edges].map((item) => item.id)).size).toBe(document.nodes.length + document.edges.length);
+    const [check, copy] = ['check', 'new1'].map((id) => document.nodes.find((item) => item.id === id)!);
+    (copy!.config as { value: number }).value = 1;
+    expect(check!.config).toEqual(original.nodes.find((item) => item.id === 'check')!.config);
+  });
 });
 
 describe('removeNodes and insertOnEdge', () => {

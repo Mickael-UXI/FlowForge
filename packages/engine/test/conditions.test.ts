@@ -76,6 +76,22 @@ describe('selectCase', () => {
     expect(selectCase({ origem: 'indicacao' }, config).port).toBe('default');
     expect(selectCase({}, config)).toMatchObject({ port: 'default', found: false });
   });
+
+  it('matches 0, false and empty text as values, not as absence (R05)', () => {
+    const falsy = {
+      path: 'v',
+      cases: [
+        { value: 0, port: 'zero' },
+        { value: false, port: 'no' },
+        { value: '', port: 'blank' },
+      ],
+    };
+    expect(selectCase({ v: 0 }, falsy)).toMatchObject({ port: 'zero', found: true });
+    expect(selectCase({ v: false }, falsy)).toMatchObject({ port: 'no', found: true });
+    expect(selectCase({ v: '' }, falsy)).toMatchObject({ port: 'blank', found: true });
+    expect(selectCase({ v: null }, falsy)).toMatchObject({ port: 'default', found: true, actual: null });
+    expect(selectCase({}, falsy)).toMatchObject({ port: 'default', found: false });
+  });
 });
 
 describe('applyMap', () => {

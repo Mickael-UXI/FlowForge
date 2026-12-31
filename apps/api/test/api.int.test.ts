@@ -1,8 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { signWebhook, createVault } from '@flowforge/connectors';
-import { connectDatabase, migrateDatabase } from '@flowforge/db';
+import { connectDatabase, mailMessage, migrateDatabase } from '@flowforge/db';
 import { createDemoServer } from '@flowforge/demo';
-import { advanceRun, createRuntime, relayOutbox, tickTimers } from '@flowforge/runtime';
+import { advanceRun, applyRetention, createRuntime, relayOutbox, tickTimers } from '@flowforge/runtime';
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -275,7 +275,162 @@ describe('history (T17)', () => {
   });
 });
 
+describe('pagination over identical times (R13)', () => {
+  it('neither skips nor repeats runs, records or audit entries', async () => {
+    const ana = await signUp('ana@exemplo.test');
+    const flow = await fromTemplate(ana, 'suporte');
+    for (let i = 0; i < 7; i += 1) {
+      await ana.call('POST', `/v1/workflows/${flow.id}/runs`, { body: { intentKey: randomUUID() } });
+    }
+    await drain();
+    await handle.db.execute(sql`update run set queued_at = '2026-01-01T00:00:00.000Z'`);
+    await handle.db.execute(sql`update output_record set created_at = '2026-01-01T00:00:00.000Z'`);
+    await handle.db.execute(sql`update audit_event set created_at = '2026-01-01T00:00:00.000Z'`);
+
+    const walk = async (path: string) => {
+      const ids: string[] = [];
+      let cursor = '';
+      do {
+        const page = (await ana.call('GET', `${path}?limit=3${cursor ? `&cursor=${cursor}` : ''}`)).body;
+        ids.push(...(page.items as { id: string }[]).map((item) => item.id));
+        cursor = page.nextCursor ?? '';
+      } while (cursor);
+      return ids;
+    };
+    const stored = async (table: string) => {
+      const result = await handle.db.execute<{ total: number }>(sql`select count(*)::int as total from ${sql.identifier(table)}`);
+      return result.rows[0]!.total;
+    };
+    for (const [path, table] of [['/v1/runs', 'run'], ['/v1/records', 'output_record'], ['/v1/audit', 'audit_event']] as const) {
+      const ids = await walk(path);
+      expect([path, ids.length, new Set(ids).size]).toEqual([path, await stored(table), ids.length]);
+      expect(ids.length).toBeGreaterThan(3);
+    }
+  });
+});
+
+describe('live updates after retention and revocation', () => {
+  const seqsOf = (raw: string) => [...raw.matchAll(/^id: (\d+)$/gm)].map((match) => Number(match[1]));
+
+  it('resumes without a gap after payloads were removed, and says they were (R12)', async () => {
+    const ana = await signUp('ana@exemplo.test');
+    const flow = await fromTemplate(ana, 'suporte');
+    const started = await ana.call('POST', `/v1/workflows/${flow.id}/runs`, { body: { intentKey: randomUUID() } });
+    await drain();
+    const runId = started.body.runId;
+    const before = seqsOf((await ana.call('GET', `/v1/runs/${runId}/stream?workspace=${ana.workspaceId}`)).raw);
+
+    await handle.db.execute(sql`update run set finished_at = now() - interval '400 days'`);
+    expect(await applyRetention(rt)).toBe(1);
+
+    const resumed = await ana.call('GET', `/v1/runs/${runId}/stream?workspace=${ana.workspaceId}`, { headers: { 'last-event-id': '2' } });
+    expect(seqsOf(resumed.raw)).toEqual(before.slice(2));
+    expect((await ana.call('GET', `/v1/runs/${runId}`)).body).toMatchObject({ payloadRemoved: true, input: null });
+  });
+
+  it('closes an open stream when the session ends', async () => {
+    const ana = await signUp('ana@exemplo.test');
+    const flow = await fromTemplate(ana, 'lembrete');
+    const started = await ana.call('POST', `/v1/workflows/${flow.id}/runs`, { body: { intentKey: randomUUID() } });
+    await drain();
+
+    const open = ana.call('GET', `/v1/runs/${started.body.runId}/stream?workspace=${ana.workspaceId}`);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect((await ana.call('POST', '/api/auth/sign-out', { body: {} })).status).toBe(200);
+    expect((await open).raw).toContain('event: denied');
+  });
+});
+
+describe('two teams, side by side', () => {
+  it('shows nothing of one team to the other, and no secret to anyone', async () => {
+    const ana = await signUp('ana@exemplo.test');
+    const beto = await signUp('beto@exemplo.test', 'Beto');
+    const marker = 'marcador-secreto-ficticio-4f1c';
+    await ana.call('POST', '/v1/connections', {
+      body: { key: 'erp', name: 'ERP da Ana', baseUrl: 'https://api.exemplo.com', authType: 'bearer', secret: marker },
+    });
+    const flow = await fromTemplate(ana, 'suporte');
+    const runId = (await ana.call('POST', `/v1/workflows/${flow.id}/runs`, { body: { intentKey: randomUUID() } })).body.runId;
+    await drain();
+
+    const reads = [
+      `/v1/workflows/${flow.id}`,
+      `/v1/workflows/${flow.id}/export`,
+      `/v1/workflows/${flow.id}/versions`,
+      `/v1/runs/${runId}`,
+      `/v1/runs/${runId}/events`,
+      `/v1/runs/${runId}/stream`,
+      `/v1/compare?left=${runId}&right=${runId}`,
+    ];
+    for (const url of reads) expect([url, (await beto.call('GET', url)).status]).toEqual([url, 404]);
+    expect((await beto.call('POST', `/v1/runs/${runId}/cancel`)).status).toBe(404);
+    for (const url of ['/v1/runs', '/v1/records', '/v1/audit', '/v1/connections', '/v1/workflows']) {
+      const own = await beto.call('GET', url);
+      expect([url, own.status]).toEqual([url, 200]);
+      expect(own.raw).not.toContain(flow.id);
+      expect(own.raw).not.toContain('ERP da Ana');
+      const borrowed = await beto.call('GET', url, { headers: { 'x-workspace-id': ana.workspaceId } });
+      expect([url, borrowed.status]).toEqual([url, 403]);
+    }
+
+    const outputs = await Promise.all(
+      [...reads.slice(0, 6), '/v1/connections', '/v1/audit', '/v1/records'].map((url) =>
+        ana.call('GET', url.endsWith('/stream') ? `${url}?workspace=${ana.workspaceId}` : url),
+      ),
+    );
+    expect(outputs.map((output) => output.status)).toEqual(outputs.map(() => 200));
+    expect(outputs.map((output) => output.raw).join('')).not.toContain(marker);
+  });
+});
+
+describe('account recovery', () => {
+  it('lets a recovery link work once and ends the sessions that were open', async () => {
+    const ana = await signUp('ana@exemplo.test');
+    const post = (url: string, payload: object) => app.inject({ method: 'POST', url, headers: { origin: ORIGIN }, payload });
+    expect((await post('/api/auth/request-password-reset', { email: 'ana@exemplo.test', redirectTo: '/reset-password' })).statusCode).toBe(200);
+    const [mail] = await handle.db.select().from(mailMessage);
+    const token = /reset-password\/([^?\s]+)/.exec(mail!.body)![1]!;
+
+    expect((await post('/api/auth/reset-password', { token, newPassword: 'outra-senha-de-teste' })).statusCode).toBe(200);
+    expect((await post('/api/auth/reset-password', { token, newPassword: 'mais-uma-tentativa' })).statusCode).toBe(400);
+    expect((await ana.call('GET', '/v1/me')).status).toBe(401);
+    expect((await post('/api/auth/sign-in/email', { email: 'ana@exemplo.test', password: 'outra-senha-de-teste' })).statusCode).toBe(200);
+  });
+});
+
+describe('webhook size limit', () => {
+  it('refuses an oversized body before doing anything with it', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/v1/hooks/qualquer',
+      headers: { 'content-type': 'application/json' },
+      payload: JSON.stringify({ texto: 'x'.repeat(200 * 1024) }),
+    });
+    expect(response.statusCode).toBe(413);
+  });
+});
+
 describe('template library', () => {
+  it('copies each of the eight models into an inactive draft that never changes the original', async () => {
+    const ana = await signUp('ana@exemplo.test');
+    const listed = (await ana.call('GET', '/v1/templates?limit=50')).body.items as { slug: string; name: string; category: string }[];
+    expect(listed).toHaveLength(8);
+    for (const { slug } of listed) {
+      const before = (await ana.call('GET', `/v1/templates/${slug}`)).body.document;
+      const copy = await fromTemplate(ana, slug);
+      expect(copy).toMatchObject({ status: 'draft', activeVersion: null });
+      const changed = { ...copy.draft.document, name: `${copy.draft.document.name} (ajustado)` };
+      expect((await ana.call('PUT', `/v1/workflows/${copy.id}/draft`, { body: { baseRevision: 1, document: changed } })).status).toBe(200);
+      expect((await ana.call('GET', `/v1/templates/${slug}`)).body.document).toEqual(before);
+    }
+    const [first] = listed;
+    const found = (await ana.call('GET', `/v1/templates?search=${encodeURIComponent(first!.name)}`)).body.items;
+    expect(found.map((item: { slug: string }) => item.slug)).toContain(first!.slug);
+    const sameCategory = (await ana.call('GET', `/v1/templates?category=${encodeURIComponent(first!.category)}`)).body.items;
+    expect(sameCategory.every((item: { category: string }) => item.category === first!.category)).toBe(true);
+    expect((await ana.call('GET', '/v1/templates?search=nada-com-este-nome')).body.items).toEqual([]);
+  });
+
   it('continues the list from the cursor it returned', async () => {
     const ana = await signUp('ana@example.com');
     const first = (await ana.call('GET', '/v1/templates?limit=3')).body;
