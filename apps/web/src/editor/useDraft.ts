@@ -3,7 +3,7 @@
 import type { FlowDetail, FlowDocument } from '@flowforge/engine';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApiFailure } from '@/lib/api';
-import { api } from '@/lib/api';
+import { api, currentWorkspace } from '@/lib/api';
 import { commit, createHistory, redo, undo, type History } from './history';
 
 const AUTOSAVE_MS = 1200;
@@ -60,6 +60,8 @@ export function useDraft(flow: FlowDetail, readOnly: boolean) {
   const savedRef = useRef(saved);
   savedRef.current = saved;
   const inFlight = useRef<Promise<boolean> | null>(null);
+  // The workspace this flow was opened from; the last save may run after another is selected.
+  const workspace = useRef(currentWorkspace());
   const blocked = useRef(false);
 
   useEffect(() => {
@@ -69,10 +71,10 @@ export function useDraft(flow: FlowDetail, readOnly: boolean) {
 
   /** Saves until the latest change is stored. Resolves false when it could not. */
   const save = useCallback(async (): Promise<boolean> => {
+    // One request at a time, each based on the revision the previous one returned. A loop,
+    // because whoever waited alongside may already have started the next request.
+    while (inFlight.current) await inFlight.current;
     if (readOnly || blocked.current) return false;
-    if (inFlight.current) {
-      await inFlight.current;
-    }
     if (present.current === savedRef.current) return true;
     const document = present.current;
     const attempt = (async () => {
@@ -80,6 +82,7 @@ export function useDraft(flow: FlowDetail, readOnly: boolean) {
       try {
         const result = await api<{ revision: number }>(`/v1/workflows/${id}/draft`, {
           method: 'PUT',
+          workspace: workspace.current,
           body: { baseRevision: revision.current, document },
         });
         revision.current = result.revision;
@@ -105,9 +108,14 @@ export function useDraft(flow: FlowDetail, readOnly: boolean) {
     })();
     inFlight.current = attempt;
     const ok = await attempt;
-    inFlight.current = null;
+    if (inFlight.current === attempt) inFlight.current = null;
     return ok;
   }, [id, readOnly]);
+
+  // Leaving by a link inside the application cancels the timer below and raises no warning.
+  const latestSave = useRef(save);
+  latestSave.current = save;
+  useEffect(() => () => void latestSave.current(), []);
 
   useEffect(() => {
     if (history.present === saved || conflict) return;

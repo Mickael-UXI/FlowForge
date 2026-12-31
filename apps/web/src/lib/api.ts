@@ -29,6 +29,8 @@ export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  /** For work that belongs to one workspace even if another has been selected meanwhile. */
+  workspace?: string;
 }
 
 /** A proxy or crash page is not JSON; the status still says what happened. */
@@ -42,7 +44,8 @@ function parseJson(text: string): unknown {
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
-  if (workspaceId) headers['x-workspace-id'] = workspaceId;
+  const workspace = options.workspace ?? workspaceId;
+  if (workspace) headers['x-workspace-id'] = workspace;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   let response: Response;
   try {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createFlow, dragBetween, savedDraft, uniqueName } from './support';
+import { createFlow, dragBetween, origin, savedDraft, savedRuns, uniqueName } from './support';
 
 test('dragging, connecting, moving, undo, redo and reopening keep one copy of everything (T02)', async ({ page }) => {
   const flow = await createFlow(page, { name: uniqueName('T02') });
@@ -125,4 +125,127 @@ test('the search shortcut is ready for the very next key and replaces the previo
   await page.keyboard.type('guardar');
 
   await expect(search).toHaveValue('guardar');
+});
+
+test('a double click while the answer is slow starts one run, and a later click starts another (R01)', async ({ page }) => {
+  const flow = await createFlow(page, { name: uniqueName('R01'), templateSlug: 'suporte' });
+  await page.goto(`/app/flows/${flow.id}`);
+  await page.route(`**/v1/workflows/${flow.id}/runs`, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    await route.continue();
+  });
+  const runs = async () => (await savedRuns(page, flow.id)).length;
+  const open = () => page.getByRole('button', { name: 'Testar' }).click();
+  const confirm = () => page.getByRole('dialog').getByRole('button', { name: /Executar teste|Iniciando/ });
+
+  await open();
+  await confirm().dblclick();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await runs()).toBe(1);
+
+  await open();
+  await confirm().click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await runs()).toBe(2);
+});
+
+test('a block dragged after zooming and panning is saved where it was dropped (R02)', async ({ page }) => {
+  const flow = await createFlow(page, { name: uniqueName('R02'), templateSlug: 'triagem-pedidos' });
+  await page.goto(`/app/flows/${flow.id}`);
+  await expect(page.locator('.react-flow__node')).toHaveCount(6);
+  const positions = async () =>
+    Object.fromEntries((await savedDraft(page, flow.id)).document.nodes.map((node) => [node.label, node.position]));
+  const before = await positions();
+  const viewport = page.locator('.react-flow__viewport');
+  const transform = () => viewport.evaluate((element) => getComputedStyle(element).transform);
+  const fitted = await transform();
+
+  await page.getByRole('button', { name: 'Aproximar' }).click();
+  await expect.poll(transform).not.toBe(fitted);
+  const pane = (await page.locator('.react-flow__pane').boundingBox())!;
+  // Pans by dragging empty canvas near a corner.
+  await page.mouse.move(pane.x + 12, pane.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(pane.x + 92, pane.y + 52, { steps: 8 });
+  await page.mouse.up();
+
+  const label = 'Receber evento';
+  const head = page.locator('.react-flow__node').filter({ hasText: label }).first().locator('.fblock-head');
+  const box = (await head.boundingBox())!;
+  const zoom = await viewport.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).a);
+  const [dx, dy] = [60, 90];
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // Small steps, as a real pointer sends: the movement before a drag is recognised is not applied.
+  await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 60 });
+  await page.mouse.up();
+
+  await expect.poll(async () => (await positions())[label]).not.toEqual(before[label]);
+  const after = await positions();
+  // Screen distance divided by the zoom, within the few pixels spent recognising a drag.
+  expect(Math.abs(after[label]!.x - before[label]!.x - dx / zoom)).toBeLessThan(6);
+  expect(Math.abs(after[label]!.y - before[label]!.y - dy / zoom)).toBeLessThan(6);
+  for (const name of Object.keys(before).filter((item) => item !== label)) expect(after[name]).toEqual(before[name]);
+
+  await page.reload();
+  await expect(page.locator('.react-flow__node')).toHaveCount(6);
+  expect(await positions()).toEqual(after);
+});
+
+test('several requests to save during a slow one never conflict with each other', async ({ page }) => {
+  const flow = await createFlow(page, { name: uniqueName('Salvar') });
+  await page.goto(`/app/flows/${flow.id}`);
+  const sent: number[] = [];
+  await page.route(`**/v1/workflows/${flow.id}/draft`, async (route) => {
+    sent.push((route.request().postDataJSON() as { baseRevision: number }).baseRevision);
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+
+  const name = page.getByLabel('Nome do fluxo');
+  await name.fill(`${flow.name} um`);
+  await expect.poll(() => sent.length).toBe(1);
+  await name.fill(`${flow.name} dois`);
+  // Both arrive while the first save is still on its way.
+  await page.getByRole('button', { name: 'Salvar agora' }).click();
+  await page.getByRole('button', { name: 'Salvar agora' }).click();
+
+  await expect.poll(async () => (await savedDraft(page, flow.id)).document.name).toBe(`${flow.name} dois`);
+  await page.waitForTimeout(2_500);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(new Set(sent).size, `revisões enviadas: ${sent.join(', ')}`).toBe(sent.length);
+});
+
+test('leaving the editor right after a change still saves it', async ({ page }) => {
+  const flow = await createFlow(page, { name: uniqueName('Sair') });
+  await page.goto(`/app/flows/${flow.id}`);
+  await page.getByLabel('Nome do fluxo').fill(`${flow.name} alterado`);
+  // Sooner than the autosave delay, by a link inside the application.
+  await page.getByRole('link', { name: 'Fluxos', exact: true }).click();
+  await page.waitForURL((url) => url.pathname === '/app/flows');
+  await expect.poll(async () => (await savedDraft(page, flow.id)).document.name, { timeout: 5_000 }).toBe(`${flow.name} alterado`);
+});
+
+test('switching workspace right after a change saves it in the workspace it belongs to', async ({ page }) => {
+  const flow = await createFlow(page, { name: uniqueName('Trocar') });
+  const second = uniqueName('Outra equipe');
+  const created = await page.request.post('/v1/workspaces', { headers: { origin: origin() }, data: { name: second } });
+  expect(created.ok()).toBe(true);
+  await page.goto(`/app/flows/${flow.id}`);
+  await page.getByLabel('Nome do fluxo').fill(`${flow.name} alterado`);
+  await page.getByLabel('Workspace').selectOption({ label: second });
+  await expect.poll(async () => (await savedDraft(page, flow.id)).document.name, { timeout: 5_000 }).toBe(`${flow.name} alterado`);
+});
+
+test('the editor history says when the data of a run was removed by retention', async ({ page }) => {
+  const flow = await createFlow(page, { name: uniqueName('Retencao'), templateSlug: 'suporte' });
+  // Retention runs after 30 days at the soonest; the answer is altered on its way instead.
+  await page.route(/\/v1\/runs\/run_[^/?]+$/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), payloadRemoved: true } });
+  });
+  await page.goto(`/app/flows/${flow.id}`);
+  await page.getByRole('button', { name: 'Testar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Executar teste' }).click();
+  await expect(page.locator('.run-detail')).toContainText('removidos pela política de retenção');
 });

@@ -36,6 +36,13 @@ export async function savedDraft(page: Page, id: string): Promise<Draft> {
   return ((await response.json()) as { draft: Draft }).draft;
 }
 
+/** Every run the server has for one flow. */
+export async function savedRuns(page: Page, workflowId: string): Promise<{ id: string }[]> {
+  const response = await page.request.get(`/v1/runs?workflowId=${workflowId}`, { headers: await headers(page) });
+  expect(response.ok()).toBe(true);
+  return ((await response.json()) as { items: { id: string }[] }).items;
+}
+
 export const uniqueName = (prefix: string) => `${prefix} ${Date.now().toString(36)}`;
 
 /** Moves focus with Tab only, which proves the control is reachable without a pointer. */
