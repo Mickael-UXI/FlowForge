@@ -245,7 +245,7 @@
   white-space: nowrap;
 }
 .fblock-state {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-weight: 700;
 }
 .fblock-ports {
