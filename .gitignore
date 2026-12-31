@@ -15,11 +15,6 @@ test-results/
 screenshots/
 *.log
 
-# personal assistant configuration, prompts and transcripts stay out of version control
-*.skill
-*.skill.txt
-prompts/
-transcripts/
-# Editor and tool folders stay on the machine
+# editor and tool folders stay on the machine
 .*/
 !.github/
