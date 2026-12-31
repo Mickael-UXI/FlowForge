@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+.env
+.env.*
+!.env.example
+
+# local runtime state
+.local/
+playwright-report/
+test-results/
+screenshots/
+*.log
+
+# personal assistant configuration, prompts and transcripts stay out of version control
+.claude/
+CLAUDE.md
+*.skill
+*.skill.txt
+prompts/
+transcripts/

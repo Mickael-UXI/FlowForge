@@ -1,0 +1,42 @@
+{
+  "name": "flowforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Editor visual de automações: conecte APIs, ramifique, agende e acompanhe cada execução.",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup:local": "node scripts/setup-local.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "pnpm -r --if-present build",
+    "start": "node scripts/dev.mjs --production",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @flowforge/web typecheck",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "conferir": "cd exemplos && node conferir.mjs",
+    "db:generate": "pnpm --filter @flowforge/db generate",
+    "db:migrate": "tsx --env-file-if-exists=.env packages/db/src/cli.ts migrate",
+    "db:seed": "tsx --env-file-if-exists=.env apps/api/src/seed.ts",
+    "demo": "tsx --env-file-if-exists=.env scripts/demo.ts",
+    "emit": "tsx --env-file-if-exists=.env scripts/emit-event.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "concurrently": "10.1.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "tsx": "4.23.18",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@flowforge/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/bundle.mjs src/main.ts dist/main.js"
+  },
+  "dependencies": {
+    "@flowforge/connectors": "workspace:*",
+    "@flowforge/db": "workspace:*",
+    "@flowforge/engine": "workspace:*",
+    "@flowforge/runtime": "workspace:*",
+    "bullmq": "6.9.11",
+    "ioredis": "5.11.1"
+  }
+}
