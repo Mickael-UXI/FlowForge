@@ -50,6 +50,14 @@
   margin: 0;
   padding: 0;
 }
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
 body {
   background: var(--bg);
   color: var(--text);
@@ -200,7 +208,8 @@ textarea.input {
 textarea.input {
   min-height: 7rem;
   resize: vertical;
-  font-family: var(--font-mono);
+}
+textarea.input.mono {
   font-size: 0.8125rem;
 }
 .input[aria-invalid='true'] {
