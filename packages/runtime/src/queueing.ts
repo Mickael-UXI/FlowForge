@@ -38,7 +38,7 @@ export async function tickTimers(rt: Runtime): Promise<number> {
  * Hands persisted intents to the queue. If publishing fails the transaction
  * rolls back and they are sent again; the job id keeps that harmless.
  */
-export async function relayOutbox(rt: Runtime, publish: (jobId: string, runId: string) => Promise<void>): Promise<number> {
+export async function relayOutbox(rt: Runtime, publish: (jobId: string, runId: string, workspaceId: string) => Promise<void>): Promise<number> {
   return rt.db.transaction(async (tx) => {
     const rows = await tx
       .select()
@@ -48,7 +48,7 @@ export async function relayOutbox(rt: Runtime, publish: (jobId: string, runId: s
       .limit(BATCH)
       .for('update', { skipLocked: true });
     for (const row of rows) {
-      await publish(`ob-${row.id}`, row.runId);
+      await publish(`ob-${row.id}`, row.runId, row.workspaceId);
       await tx.update(outboxEntry).set({ publishedAt: rt.clock.now() }).where(eq(outboxEntry.id, row.id));
     }
     return rows.length;
