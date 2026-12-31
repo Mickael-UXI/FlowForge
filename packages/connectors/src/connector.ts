@@ -44,6 +44,14 @@ export interface ConnectorCall {
 
 export class ConnectorConfigError extends Error {}
 
+function targetUrl(base: string, request: ConnectorCall['request']) {
+  try {
+    return buildTargetUrl(base, request.path, request.query);
+  } catch (error) {
+    throw new ConnectorConfigError((error as Error).message);
+  }
+}
+
 function target(connection: ConnectionInfo, settings: ConnectorSettings) {
   if (connection.isDemo) {
     if (!settings.demoServiceUrl) {
@@ -82,7 +90,7 @@ export async function callConnector(call: ConnectorCall, settings: ConnectorSett
   const { base, lookup } = target(call.connection, settings);
   const { request } = call;
   return sendHttp({
-    url: buildTargetUrl(base, request.path, request.query),
+    url: targetUrl(base, request),
     method: request.method,
     headers: buildHeaders(call),
     ...(request.body ? { body: JSON.stringify(request.body) } : {}),

@@ -1,6 +1,7 @@
 export * from './catalog';
 export * from './compare';
 export * from './conditions';
+export * from './contracts';
 export * from './editing';
 export * from './execute';
 export * from './graph';
