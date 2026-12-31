@@ -1,9 +1,5 @@
-import '@fontsource-variable/sora';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource-variable/overpass';
+import '@fontsource-variable/overpass-mono';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
@@ -15,7 +11,14 @@ export const metadata: Metadata = {
   icons: { icon: '/icon.png', apple: '/icon-180.png' },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#022029' };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfcf2' },
+    { media: '(prefers-color-scheme: dark)', color: '#022029' },
+  ],
+};
 
 // Applies a saved theme before the first paint.
 const THEME_SCRIPT = `try{var t=localStorage.getItem('flowforge.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;

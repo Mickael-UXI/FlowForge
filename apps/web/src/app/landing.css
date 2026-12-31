@@ -1,678 +1,337 @@
 /*
- * Night-sky landing page, adapted from the site-bonito recipe to the FlowForge
- * palette: petrol sky, turquoise light, lime for the one action that matters.
+ * Public page. The one bold thing is the working track diagram; everything
+ * around it is left aligned and quiet.
  */
-@property --angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-.landing {
-  --night: #022029;
-  --night-2: #07303b;
-  --lime: #c4f747;
-  --turquoise: #10e8cb;
-  --ivory: #fbfcf2;
-  --night-muted: #b4ccd0;
-  overflow-x: clip;
-  background: var(--night);
-  color: var(--ivory);
-}
 html:has(.landing) {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 5rem;
+}
+.landing {
+  overflow-x: clip;
 }
 .landing .wrap {
-  width: min(72rem, 100% - 2rem);
+  width: min(70rem, 100% - 2rem);
   margin-inline: auto;
-}
-.landing h1,
-.landing h2,
-.landing h3 {
-  font-family: var(--font-display);
-}
-.landing :focus-visible {
-  outline-color: var(--turquoise);
 }
 
 /* ---------------------------------------------------------------- header */
 
 .landing .site-header {
   position: sticky;
-  top: 0.75rem;
+  top: 0;
   z-index: 40;
-  height: 0;
-  padding-inline: 0.75rem;
-  color: var(--ivory);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 .landing .bar {
   position: relative;
   display: flex;
-  max-width: 72rem;
+  min-height: 4rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-inline: auto;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 0.4rem 0.5rem 0.4rem 1.1rem;
-  transition:
-    max-width 0.45s var(--ease-out),
-    background-color 0.3s,
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-.landing .condensed .bar {
-  max-width: 56rem;
-  border-color: #17505e;
-  background: rgb(7 48 59 / 0.9);
-  box-shadow: 0 14px 40px -18px #000;
-  backdrop-filter: blur(16px) saturate(1.4);
-}
-.landing .read-progress {
-  position: absolute;
-  right: 1.5rem;
-  bottom: -1px;
-  left: 1.5rem;
-  height: 2px;
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
-  background: linear-gradient(90deg, var(--turquoise), var(--lime));
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.landing .condensed .read-progress {
-  opacity: 1;
-}
-.landing .brand img {
-  display: block;
-  width: auto;
-  height: 2rem;
-}
-.landing .brand {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-}
-.landing .header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  gap: 1.5rem;
 }
 .landing .nav {
   display: flex;
+  margin-right: auto;
   gap: 0.25rem;
 }
 .landing .nav a {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border-radius: 999px;
-  color: var(--night-muted);
-  padding: 0 0.9rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  font-weight: 700;
+  padding: 0 0.75rem;
   text-decoration: none;
 }
 .landing .nav a:hover {
-  background: rgb(16 232 203 / 0.14);
-  color: var(--ivory);
-}
-.landing .menu-button,
-.landing .sound,
-.landing .btn-launch,
-.landing .btn-ghost {
-  display: inline-flex;
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid rgb(251 252 242 / 0.24);
-  border-radius: 999px;
-  background: rgb(251 252 242 / 0.06);
-  color: var(--ivory);
-  font: inherit;
-  font-weight: 600;
-  padding: 0 1.1rem;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    translate 0.25s var(--ease-out),
-    box-shadow 0.25s,
-    background-color 0.25s;
+  background: var(--surface-2);
 }
 .landing .menu-button {
   display: none;
+  min-height: 2.75rem;
+  margin-left: auto;
+  border: 1.5px solid var(--outline);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  padding: 0 0.95rem;
+  cursor: pointer;
 }
-.landing .btn-ghost,
-.landing .hero .btn-launch,
-.landing .banner .btn-launch {
-  min-height: 3.25rem;
-  padding: 0 1.6rem;
-  font-size: 1rem;
-}
-.landing .btn-launch {
-  border: 2px solid transparent;
-  background:
-    linear-gradient(var(--lime), var(--lime)) padding-box,
-    conic-gradient(from var(--angle), var(--lime), #f3ffd1, var(--lime) 35%, var(--lime) 65%, var(--turquoise), var(--lime)) border-box;
-  color: var(--night);
-  box-shadow: 0 12px 36px -12px var(--lime);
-  animation: spin-angle 3.2s linear infinite;
-}
-.landing .btn-launch:hover,
-.landing .btn-ghost:hover,
-.landing .sound:hover,
-.landing .menu-button:hover {
-  translate: 0 -2px;
-}
-.landing .btn-ghost:hover,
-.landing .sound:hover,
-.landing .menu-button:hover {
-  background: rgb(16 232 203 / 0.16);
-}
-/* Controls that do nothing without scripts stay out of the way. */
-.landing:not(.js) .needs-js {
-  visibility: hidden;
-}
-.landing .sound-bars {
-  display: flex;
-  height: 0.9rem;
-  align-items: flex-end;
-  gap: 2px;
-}
-.landing .sound-bars i {
-  width: 3px;
-  height: 0.45rem;
-  border-radius: 2px;
-  background: currentColor;
-}
-.landing .sound-bars i:nth-child(2) {
-  height: 0.85rem;
-  animation-delay: -0.3s;
-}
-.landing .sound-bars i:nth-child(3) {
-  height: 0.6rem;
-  animation-delay: -0.6s;
-}
-.landing .sound-bars i:nth-child(4) {
-  height: 0.3rem;
-  animation-delay: -0.15s;
-}
-.landing .sound[aria-pressed='true'] .sound-bars i {
-  animation-name: bars;
-  animation-duration: 0.9s;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-
-@media (max-width: 56rem) {
-  .landing.js .menu-button {
-    display: inline-flex;
+@media (max-width: 46rem) {
+  .landing .bar {
+    gap: 0.6rem;
   }
-  .landing.js .nav {
+  .landing .menu-button {
+    display: inline-flex;
+    align-items: center;
+  }
+  .landing .nav {
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: 100%;
     right: 0;
     left: 0;
     display: none;
     flex-direction: column;
-    border: 1px solid #17505e;
-    border-radius: 1.1rem;
-    background: var(--night-2);
-    padding: 0.5rem;
-    box-shadow: 0 24px 50px -24px #000;
+    border: 2px solid var(--casing);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 0.4rem;
   }
-  .landing.js .nav.open {
+  .landing .nav.open {
     display: flex;
   }
-  .landing:not(.js) .nav {
-    display: none;
-  }
-}
-@media (max-width: 30rem) {
-  .landing .sound-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .landing .brand img {
-    height: 1.6rem;
-  }
-  .landing .bar {
-    padding-left: 0.6rem;
-  }
 }
 
-/* ---------------------------------------------------------------- hero */
+/* ------------------------------------------------------------------ hero */
 
 .landing .hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  min-height: max(100svh, 46rem);
-  flex-direction: column;
-  align-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(60rem 30rem at 80% -10%, rgb(16 232 203 / 0.16), transparent 70%),
-    linear-gradient(180deg, #01161d, var(--night) 45%, #064049);
-  padding: 7.5rem 0 4rem;
-  text-align: center;
+  display: grid;
+  align-items: end;
+  gap: 1.75rem 3rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  padding-block: clamp(2.5rem, 7vw, 5rem) 2rem;
 }
-.landing .sky {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-}
-.landing .horizon {
-  position: absolute;
-  z-index: -1;
-  bottom: 0;
-  left: 50%;
-  width: min(70rem, 130vw);
-  height: 24rem;
-  translate: -50% 45%;
-  background: radial-gradient(closest-side, rgb(16 232 203 / 0.45), rgb(196 247 71 / 0.12), transparent);
-  animation: breathe 7s ease-in-out infinite;
-  pointer-events: none;
-}
-.landing .hero h1 {
-  max-width: 16ch;
-  margin-inline: auto;
-  font-size: clamp(2.4rem, 7vw, 4.8rem);
-  font-weight: 700;
+.landing h1 {
+  font-size: clamp(2.75rem, 7.5vw, 5.5rem);
+  font-weight: 900;
   letter-spacing: -0.035em;
-  line-height: 1.12;
+  line-height: 0.98;
 }
-.landing .focus-word {
-  display: inline-block;
-  animation: focus-in 0.8s var(--ease-out) both;
-}
-/* The lime marker from the brand banner. */
-.landing mark {
-  display: inline-block;
-  border-radius: 0.18em;
-  background: var(--lime);
-  color: var(--night);
-  padding: 0 0.14em;
+.landing .hero-side {
+  display: grid;
+  gap: 1.1rem;
 }
 .landing .lead {
-  margin: 1.25rem auto 0;
-  color: var(--night-muted);
-  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
-.landing .actions {
+
+/* ------------------------------------------------------------ demo diagram */
+
+.landing .demo {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 1rem;
+  border: 2px solid var(--casing);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: clamp(0.9rem, 2.5vw, 1.75rem);
+}
+.landing .demo-orders {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 2rem;
+  gap: 0.6rem;
 }
-
-/* ---------------------------------------------------------------- 3D stack */
-
-.landing .stack3d {
-  --size: clamp(11rem, 27vw, 17rem);
-  position: relative;
-  width: min(44rem, 100%);
-  height: clamp(20rem, 46vw, 30rem);
-  margin: 1rem auto 0;
-  perspective: 1400px;
+.landing .demo-orders [aria-pressed='true'] {
+  border-color: var(--casing);
+  background: var(--surface-2);
+  box-shadow: inset 0 -4px 0 var(--lime);
 }
-.landing .stack-stage {
-  position: absolute;
-  inset: 0;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-.landing .stack-stage:active {
-  cursor: grabbing;
-}
-.landing .stack-world,
-.landing .layer {
-  transform-style: preserve-3d;
-}
-/* Plates never catch the pointer: the stage does, and the buttons stay clickable. */
-.landing .stack-world {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  pointer-events: none;
-  transform: rotateX(60deg) rotateZ(45deg);
-}
-.landing .layer {
-  position: absolute;
-  top: calc(var(--size) / -2);
-  left: calc(var(--size) / -2);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 16%;
-}
-/* Without scripts the plates rest already separated. */
-.landing:not(.js) .layer:nth-child(1) {
-  transform: translateZ(-40px);
-}
-.landing:not(.js) .layer:nth-child(3) {
-  transform: translateZ(40px);
-}
-.landing:not(.js) .orbiter {
-  display: none;
-}
-.landing .slab,
-.landing .face {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-.landing .slab {
-  background: #04333d;
-  box-shadow: inset 0 0 0 1px rgb(16 232 203 / 0.25);
-}
-.landing .face {
-  display: flex;
-  align-items: flex-end;
-  border: 1px solid rgb(16 232 203 / 0.55);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 22px, rgb(16 232 203 / 0.14) 22px 23px),
-    repeating-linear-gradient(0deg, transparent 0 22px, rgb(16 232 203 / 0.14) 22px 23px), linear-gradient(140deg, #0b5260, #04303a);
-  color: #d9fff8;
-  font-family: var(--font-display);
-  font-weight: 600;
-  padding: 9%;
-}
-.landing .layer:nth-child(2) .face {
-  background: linear-gradient(140deg, #5af2dd, var(--turquoise) 50%, #0aa893);
-  color: var(--night);
-}
-.landing .layer:nth-child(3) .face {
-  border-color: #efffc4;
-  background: linear-gradient(140deg, #e2ff98, var(--lime) 50%, #9fd01f);
-  color: var(--night);
-  box-shadow: 0 0 60px rgb(196 247 71 / 0.45);
-}
-.landing .face .emblem {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 56%;
+.landing .demo-map {
+  width: 100%;
   height: auto;
-  translate: -50% -55%;
-  border-radius: 20%;
-  background: var(--night);
-  padding: 9%;
 }
-.landing .orbiter {
-  position: absolute;
-  top: -0.45rem;
-  left: -0.45rem;
-  width: 0.9rem;
-  height: 0.9rem;
-  transform-style: preserve-3d;
+.landing .demo-tall {
+  display: none;
+  max-width: 24rem;
 }
-.landing .orbiter::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  rotate: 45deg;
-  border-radius: 0.2rem;
-  background: linear-gradient(140deg, #fff, var(--turquoise));
-  box-shadow: 0 0 16px var(--turquoise);
+@media (max-width: 40rem) {
+  .landing .demo-wide {
+    display: none;
+  }
+  .landing .demo-tall {
+    display: block;
+    margin-inline: auto;
+  }
 }
-.landing .stack-toggle {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
+.landing .demo-rail,
+.landing .demo-casing,
+.landing .demo-lit {
+  fill: none;
+  stroke-linecap: round;
 }
-.landing .stack-toggle:hover {
-  translate: -50% -2px;
+.landing .demo-rail {
+  stroke: var(--border);
+  stroke-width: 10;
+}
+.landing .demo-casing {
+  stroke: var(--casing);
+  stroke-width: 14;
+}
+.landing .demo-lit {
+  stroke: var(--lime);
+  stroke-width: 8;
+}
+.landing .demo-casing,
+.landing .demo-lit {
+  stroke-dasharray: 1;
+  animation: lay-track 0.6s var(--ease-out) both;
+}
+@keyframes lay-track {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.landing .demo-station {
+  fill: var(--surface);
+  stroke: var(--casing);
+  stroke-width: 4;
+}
+.landing .demo-station.is-lit.shape-square {
+  fill: var(--lime);
+}
+.landing .demo-station.is-lit.shape-diamond {
+  fill: var(--turquoise);
+}
+.landing .demo-station.is-lit.shape-circle {
+  fill: var(--casing);
+}
+.landing .demo-map text {
+  fill: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+.landing .demo-map .demo-way {
+  fill: var(--muted);
+  font-size: 15px;
+}
+.landing .demo-report {
+  display: flex;
+  min-height: 7.5rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+}
+.landing .demo-report ol {
+  display: grid;
+  gap: 0.15rem;
 }
 
 /* ---------------------------------------------------------------- sections */
 
-/* The content slides over the sky like a sheet, following the chosen theme. */
-.landing .sheet {
-  position: relative;
-  z-index: 1;
-  margin-top: -2rem;
-  border-radius: 2rem 2rem 0 0;
-  background: var(--bg);
-  color: var(--text);
+.landing .band {
+  display: grid;
+  gap: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
 }
-.landing .block {
-  padding-top: clamp(4rem, 9vw, 7rem);
-}
-.landing .block h2 {
-  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+.landing .band h2 {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.025em;
 }
 .landing .intro {
-  max-width: 34rem;
-  margin-top: 0.9rem;
-  color: var(--muted);
+  max-width: 62ch;
 }
-.landing .grid {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 2.5rem;
-}
-.landing .split {
-  margin-top: 0;
-}
-@media (min-width: 52rem) {
-  .landing .grid-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .landing .grid-2,
-  .landing .split {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  .landing .grid-2 {
-    align-items: stretch;
-  }
-}
-.landing .card {
-  height: 100%;
-  border-radius: 1.1rem;
-  padding: 1.5rem;
-}
-.landing .card p {
-  margin-top: 0.5rem;
-  color: var(--muted);
-}
-.landing .number {
-  display: inline-grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  margin-bottom: 1rem;
-  border: 2px solid #022029;
-  border-radius: 0.8rem;
-  background: var(--lime);
-  color: #022029;
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-.landing [data-tilt] {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.25s var(--ease-out);
-}
-.landing [data-glow] {
+
+/* Three stations on one line: this is a sequence, so the line joins them. */
+.landing .movements {
   position: relative;
-  isolation: isolate;
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.landing [data-glow]::before,
-.landing [data-glow]::after {
+.landing .movements li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.6rem;
+}
+.landing .movements li:not(:last-child)::after {
   content: '';
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s;
-}
-.landing [data-glow]::before {
-  padding: 2px;
-  background: radial-gradient(280px circle at var(--x, 50%) var(--y, 0%), var(--wire), transparent 68%);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-.landing [data-glow]::after {
-  z-index: -1;
-  background: radial-gradient(360px circle at var(--x, 50%) var(--y, 0%), rgb(16 232 203 / 0.12), transparent 70%);
-}
-.landing [data-glow]:hover::before,
-.landing [data-glow]:hover::after {
-  opacity: 1;
-}
-
-/* A line that draws itself while scrolling, led by a marker. */
-.landing .flight {
-  position: relative;
-  height: 2px;
-  margin-top: 2.5rem;
-  background: var(--border);
-}
-.landing .flight-line {
-  position: absolute;
-  inset: -1px auto -1px 0;
-  width: calc(var(--progress, 1) * 100%);
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--wire) 40%);
-}
-.landing .flight-marker {
-  position: absolute;
-  top: -0.45rem;
-  left: calc(var(--progress, 1) * (100% - 1rem));
-  width: 1rem;
-  height: 1rem;
-  rotate: 45deg;
-  border: 2px solid #022029;
-  border-radius: 0.25rem;
+  top: calc(1.125rem - 4px);
+  left: 2.25rem;
+  width: calc(100% - 0.25rem);
+  height: 8px;
+  border-block: 1px solid var(--casing);
   background: var(--lime);
 }
-
-/* Glass panel with a light running around its border. */
-.landing .console {
-  border: 1px solid transparent;
-  border-radius: 1.1rem;
-  background:
-    linear-gradient(#052a34, #022029) padding-box,
-    conic-gradient(from var(--angle), #17505e, var(--turquoise) 12%, #17505e 26%, #17505e 62%, var(--lime) 76%, #17505e 90%) border-box;
-  color: var(--ivory);
-  padding: 1rem;
-  box-shadow: 0 40px 80px -46px var(--turquoise);
-  animation: spin-angle 9s linear infinite;
+.landing .movements p {
+  max-width: 34ch;
+  color: var(--muted);
 }
-.landing .console li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  border-radius: 0.6rem;
-  color: var(--night-muted);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  padding: 0.7rem;
-}
-.landing .console li.working {
-  background: rgb(16 232 203 / 0.16);
-  color: #fff;
-}
-.landing .console li.done {
-  color: var(--ivory);
-}
-.landing .console .dot {
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-}
-.landing .console li.done .dot {
-  border-color: var(--lime);
-  background: var(--lime);
-}
-.landing .console li.working .dot {
-  border-color: var(--turquoise);
-  animation: pulse 0.9s ease-in-out infinite;
+@media (max-width: 46rem) {
+  .landing .movements {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing .movements li {
+    padding-left: 3.25rem;
+  }
+  .landing .movements li > .station {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .landing .movements li:not(:last-child)::after {
+    top: 2.25rem;
+    left: calc(1.125rem - 4px);
+    width: 8px;
+    height: calc(100% - 0.25rem);
+    border-block: 0;
+    border-inline: 1px solid var(--casing);
+  }
 }
 
-.landing .banner {
-  margin-top: clamp(4rem, 9vw, 7rem);
-  border-radius: 1.5rem;
-  overflow: hidden;
-  background: #022029;
-  color: var(--ivory);
-  padding-bottom: 1.75rem;
+.landing .features {
+  display: grid;
 }
-.landing .banner img {
-  display: block;
+.landing .features > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  border-top: 2px solid var(--casing);
+  padding-block: 1.1rem;
+}
+.landing .features dt {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.landing .features dd {
+  max-width: 62ch;
+}
+@media (max-width: 46rem) {
+  .landing .features > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.landing .closing {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding-block: 1rem 4rem;
+}
+.landing .closing img {
   width: 100%;
   height: auto;
-}
-.landing .banner .actions {
-  margin-top: 1.25rem;
+  border: 2px solid var(--casing);
+  border-radius: 1rem;
 }
 .landing .site-footer {
-  padding-block: 3rem 2rem;
+  border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.875rem;
+  padding-block: 1.5rem;
 }
 
-/* ---------------------------------------------------------------- motion */
-
-.landing.js [data-reveal] {
-  opacity: 0;
-  translate: 0 28px;
-  filter: blur(8px);
-  transition:
-    opacity 0.6s var(--ease-out),
-    translate 0.6s var(--ease-out),
-    filter 0.6s var(--ease-out);
-  transition-delay: var(--delay, 0s);
-}
-.landing.js [data-reveal].in {
-  opacity: 1;
-  translate: 0;
-  filter: none;
-}
-@keyframes spin-angle {
-  to {
-    --angle: 360deg;
-  }
-}
-@keyframes breathe {
-  50% {
-    opacity: 0.6;
-    scale: 1.06;
-  }
-}
-@keyframes focus-in {
-  from {
-    opacity: 0;
-    filter: blur(14px);
-    translate: 0 0.35em;
-  }
-}
-@keyframes bars {
-  from {
-    height: 0.25rem;
-  }
-  to {
-    height: 0.9rem;
-  }
-}
-@keyframes pulse {
-  50% {
-    scale: 1.45;
+@media (max-width: 52rem) {
+  .landing .hero {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,159 +1,153 @@
+import type { NodeType, RunStatus } from '@flowforge/engine';
 import Link from 'next/link';
-import { Console } from '@/landing/Console';
-import { Effects } from '@/landing/Effects';
 import { Menu } from '@/landing/Menu';
-import { MusicButton } from '@/landing/MusicButton';
-import { Sky } from '@/landing/Sky';
-import { Stack } from '@/landing/Stack';
+import { RouteDemo } from '@/landing/RouteDemo';
+import { Brand } from '@/ui/Brand';
+import { Station } from '@/ui/Station';
+import { RunBadge } from '@/ui/Status';
 import './landing.css';
 
-const WORD_STAGGER_S = 0.14;
-const word = (index: number) => ({ className: 'focus-word', style: { animationDelay: `${index * WORD_STAGGER_S}s` } });
+const MOVEMENTS: { type: NodeType; title: string; text: string }[] = [
+  {
+    type: 'trigger.webhook',
+    title: 'Arraste',
+    text: 'Leve para a tela o gatilho, a condição e as ações. Pelo teclado ou pelo toque, também dá para inserir com um clique.',
+  },
+  { type: 'flow.if', title: 'Conecte', text: 'Ligue as saídas Sim, Não, Outra opção e Erro. Uma ligação impossível é recusada com o motivo.' },
+  {
+    type: 'action.record',
+    title: 'Automatize',
+    text: 'Teste com dados de exemplo e publique. O fluxo passa a rodar por evento assinado, por horário ou quando você pedir.',
+  },
+];
+
+const EXAMPLE_RUNS: { time: string; order: string; route: string; attempts: string; status: RunStatus }[] = [
+  { time: '09:14:02', order: 'P-1041, R$ 320', route: 'Pedido normal', attempts: 'Nenhuma chamada', status: 'succeeded' },
+  { time: '09:14:09', order: 'P-1042, R$ 780', route: 'Em revisão', attempts: '2 (503, depois 200)', status: 'succeeded' },
+  { time: '09:15:31', order: 'P-1043, R$ 780', route: 'Pendência', attempts: '3 (503 em todas)', status: 'completed_with_handling' },
+];
+
+const FEATURES: [string, string][] = [
+  ['Versões que não mudam sozinhas', 'O rascunho muda à vontade; a versão publicada continua igual. Compare duas execuções ou volte a uma versão anterior.'],
+  ['Agenda com fuso horário', 'Escolha dias e horários e veja as próximas cinco datas antes de salvar.'],
+  ['Credenciais protegidas', 'Chaves ficam cifradas no servidor. Não aparecem em históricos, exportações ou modelos.'],
+  ['Oito modelos prontos', 'Triagem de pedidos, estoque diário, saúde de API, suporte e mais. Cada um vira uma cópia sua, inativa.'],
+];
 
 export default function HomePage() {
   return (
-    <Effects>
+    <div className="landing">
       <a className="skip" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <header className="site-header" data-header>
-        <div className="bar">
-          <Link className="brand" href="/">
-            <img src="/marca/flowforge-assinatura-clara.png" alt="FlowForge" width={720} height={226} />
+      <header className="site-header">
+        <div className="wrap bar">
+          <Link className="brand-mark" href="/">
+            <Brand />
           </Link>
           <Menu />
-          <div className="header-actions">
-            <MusicButton />
-            <Link className="btn-launch small-cta" href="/login">
-              Entrar
-            </Link>
-          </div>
-          <span className="read-progress" aria-hidden="true" />
+          <Link className="btn" href="/login">
+            Entrar
+          </Link>
         </div>
       </header>
 
       <main id="conteudo">
-        <section className="hero">
-          <Sky />
-          <div className="horizon" aria-hidden="true" />
-          <div className="wrap">
-            <h1>
-              <span {...word(0)}>Arraste.</span> <span {...word(1)}>Conecte.</span> <span {...word(2)}>
-                <mark>Automatize.</mark>
-              </span>
-            </h1>
+        <section className="wrap hero">
+          <h1>
+            Arraste. Conecte. Automatize.
+          </h1>
+          <div className="hero-side">
             <p className="lead">Conecte APIs. Automatize tarefas.</p>
-            <div className="actions">
-              <Link className="btn-launch" href="/signup">
+            <div className="row">
+              <Link className="btn btn-primary" href="/signup">
                 Criar meu fluxo
               </Link>
-              <a className="btn-ghost" href="#como">
+              <a className="btn" href="#como">
                 Ver como funciona
               </a>
             </div>
           </div>
-          <Stack />
+          <RouteDemo />
         </section>
 
-        <div className="sheet">
-          <section className="block" id="como">
-            <div className="wrap">
-              <h2 data-reveal>Do evento ao registro em três passos</h2>
-              <div className="flight" data-flight aria-hidden="true">
-                <span className="flight-line" />
-                <span className="flight-marker" />
-              </div>
-              <ol className="grid grid-3">
-                <li data-reveal>
-                  <div className="card" data-tilt>
-                    <span className="number">1</span>
-                    <h3>Arraste</h3>
-                    <p>Leve para a tela o gatilho, a condição e as ações. Pelo teclado ou pelo toque, também dá para inserir com um clique.</p>
-                  </div>
-                </li>
-                <li data-reveal>
-                  <div className="card" data-tilt>
-                    <span className="number">2</span>
-                    <h3>Conecte</h3>
-                    <p>Ligue as saídas Sim, Não, Outra opção e Erro. Uma ligação impossível é recusada com o motivo.</p>
-                  </div>
-                </li>
-                <li data-reveal>
-                  <div className="card" data-tilt>
-                    <span className="number">3</span>
-                    <h3>Automatize</h3>
-                    <p>Teste com dados de exemplo e publique. O fluxo passa a rodar por evento assinado, por horário ou quando você pedir.</p>
-                  </div>
-                </li>
-              </ol>
-            </div>
-          </section>
+        <section className="wrap band" id="como">
+          <h2>Do evento ao registro em três passos</h2>
+          <ol className="movements">
+            {MOVEMENTS.map((movement) => (
+              <li key={movement.title}>
+                <Station type={movement.type} />
+                <h3>{movement.title}</h3>
+                <p>{movement.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          <section className="block" id="execucoes">
-            <div className="wrap grid split">
-              <div data-reveal>
-                <h2>Cada execução conta o que aconteceu</h2>
-                <p className="intro">
-                  Entrada, saída, caminho escolhido, tentativas e tempo de cada bloco. Se a API falha por um instante, o FlowForge tenta de
-                  novo sem criar o mesmo registro duas vezes.
-                </p>
-                <p className="intro small">Exemplo: o caminho do modelo Triagem de pedidos com a API de demonstração local.</p>
-              </div>
-              <Console />
-            </div>
-          </section>
-
-          <section className="block" id="recursos">
-            <div className="wrap">
-              <h2 data-reveal>Feito para o fluxo que roda todo dia</h2>
-              <ul className="grid grid-2">
-                <li data-reveal>
-                  <article className="card" data-glow>
-                    <h3>Versões que não mudam sozinhas</h3>
-                    <p>O rascunho muda à vontade; a versão publicada continua igual. Compare duas execuções ou volte a uma versão anterior.</p>
-                  </article>
-                </li>
-                <li data-reveal>
-                  <article className="card" data-glow>
-                    <h3>Agenda com fuso horário</h3>
-                    <p>Escolha dias e horários e veja as próximas cinco datas antes de salvar.</p>
-                  </article>
-                </li>
-                <li data-reveal>
-                  <article className="card" data-glow>
-                    <h3>Credenciais protegidas</h3>
-                    <p>Chaves ficam cifradas no servidor. Não aparecem em históricos, exportações ou modelos.</p>
-                  </article>
-                </li>
-                <li data-reveal>
-                  <article className="card" data-glow>
-                    <h3>Oito modelos prontos</h3>
-                    <p>Triagem de pedidos, estoque diário, saúde de API, suporte e mais. Cada um vira uma cópia sua, inativa.</p>
-                  </article>
-                </li>
-              </ul>
-            </div>
-          </section>
-
-          <div className="wrap">
-            <div className="banner" data-reveal>
-              <img src="/marca/flowforge-banner-apis.webp" alt="FlowForge. Conecte APIs. Automatize tarefas." width={1448} height={483} loading="lazy" />
-              <div className="actions">
-                <Link className="btn-launch" href="/signup">
-                  Criar conta
-                </Link>
-                <Link className="btn-ghost" href="/login">
-                  Entrar
-                </Link>
-              </div>
-            </div>
+        <section className="wrap band" id="execucoes">
+          <h2>Cada execução conta o que aconteceu</h2>
+          <p className="intro">
+            Entrada, saída, caminho escolhido, tentativas e tempo de cada bloco. Se a API falha por um instante, o FlowForge tenta de novo sem
+            criar o mesmo registro duas vezes.
+          </p>
+          <div className="table-wrap">
+            <table className="responsive">
+              <caption className="sr-only">Três execuções de exemplo, com dados inventados</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Hora</th>
+                  <th scope="col">Pedido</th>
+                  <th scope="col">Terminou em</th>
+                  <th scope="col">Tentativas na API</th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXAMPLE_RUNS.map((run) => (
+                  <tr key={run.time}>
+                    <td data-label="Hora">{run.time}</td>
+                    <td data-label="Pedido">{run.order}</td>
+                    <td data-label="Terminou em">{run.route}</td>
+                    <td data-label="Tentativas na API">{run.attempts}</td>
+                    <td data-label="Estado">
+                      <RunBadge status={run.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <p className="small muted">Linhas de exemplo, com dados inventados.</p>
+        </section>
 
-          <footer className="site-footer">
-            <div className="wrap">FlowForge, automações visuais.</div>
-          </footer>
-        </div>
+        <section className="wrap band" id="recursos">
+          <h2>Feito para o fluxo que roda todo dia</h2>
+          <dl className="features">
+            {FEATURES.map(([title, text]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="wrap closing">
+          <img src="/marca/flowforge-banner-apis.webp" alt="FlowForge. Conecte APIs. Automatize tarefas." width={1448} height={483} loading="lazy" />
+          <div className="row">
+            <Link className="btn btn-primary" href="/signup">
+              Criar conta
+            </Link>
+            <Link className="btn" href="/login">
+              Entrar
+            </Link>
+          </div>
+        </section>
       </main>
-    </Effects>
+
+      <footer className="site-footer">
+        <div className="wrap">FlowForge, automações visuais.</div>
+      </footer>
+    </div>
   );
 }

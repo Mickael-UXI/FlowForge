@@ -43,12 +43,12 @@ test('controls use the product typefaces, not the browser default', async ({ pag
   await expect(page.locator('.react-flow__node').first()).toBeVisible();
 
   // Prose fields read like the rest of the page; only JSON fields use the code face.
-  await expect(page.getByLabel('Descrição do fluxo')).toHaveCSS('font-family', /^"?IBM Plex Sans/);
+  await expect(page.getByLabel('Descrição do fluxo')).toHaveCSS('font-family', /^"?Overpass Variable/);
 
   // querySelectorAll stays out of shadow roots, where the framework keeps its own tools.
   const foreign = await page.evaluate(() =>
     [...document.querySelectorAll('button, input, select, textarea')]
-      .filter((control) => !/IBM Plex|Sora/.test(getComputedStyle(control).fontFamily))
+      .filter((control) => !/Overpass/.test(getComputedStyle(control).fontFamily))
       .map((control) => `${control.tagName} ${(control.textContent ?? '').trim().slice(0, 30)}: ${getComputedStyle(control).fontFamily}`),
   );
   expect(foreign).toEqual([]);

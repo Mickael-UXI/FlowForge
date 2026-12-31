@@ -2,7 +2,8 @@
 
 import { autoLayout, type FlowDocument, type FlowNode, type Issue } from '@flowforge/engine';
 import { ChevronRight, CircleAlert } from 'lucide-react';
-import { BLOCK_ICONS, blockName, blockSummary } from './blocks';
+import { Station } from '@/ui/Station';
+import { blockName, blockSummary } from './blocks';
 import { PortLinks } from './ConfigForm';
 
 /** Blocks in reading order: left to right, then top to bottom. */
@@ -32,13 +33,12 @@ export function StepList({ document, selected, onSelect, onEdit, change, issues,
   return (
     <ol className="panel-body steplist">
       {orderedBlocks(document).map((node, index) => {
-        const Icon = BLOCK_ICONS[node.type];
         const problems = issues.filter((issue) => issue.nodeId === node.id && issue.severity === 'error').length;
         return (
           <li key={node.id} className={`card stack${selected === node.id ? ' is-selected' : ''}`}>
             <button type="button" className="steplist-head" aria-pressed={selected === node.id} onClick={() => onSelect(node.id)}>
               <span className="number">{index + 1}</span>
-              <Icon size={18} aria-hidden="true" />
+              <Station type={node.type} />
               <span className="grow">
                 <strong>{node.label}</strong>
                 <small>

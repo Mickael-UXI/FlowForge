@@ -18,10 +18,12 @@ import { Grid3x3, Map as MapIcon, WandSparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { FlowNodeView, type BlockNode } from './FlowNodeView';
 import type { Selection } from './selection';
+import { TrackConnectionLine, TrackEdge } from './TrackEdge';
 
 export const DRAG_TYPE = 'application/flowforge-block';
 const GRID: [number, number] = [20, 20];
 const NODE_TYPES = { block: FlowNodeView };
+const EDGE_TYPES = { track: TrackEdge };
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 2;
 /** Fitting never enlarges blocks beyond their natural size. */
@@ -120,14 +122,16 @@ export function Canvas({ document, selection, onSelect, change, onRefused, onDro
     () =>
       document.edges.map((edge) => {
         const followed = path?.some((step) => step.nodeId === edge.source && step.port === edge.sourcePort && step.status !== 'skipped');
+        const state = followed ? 'is-followed' : path ? 'is-ignored' : '';
         return {
           id: edge.id,
+          type: 'track',
           source: edge.source,
           sourceHandle: edge.sourcePort,
           target: edge.target,
           targetHandle: edge.targetPort,
           selected: selection.edges.includes(edge.id),
-          className: followed ? 'is-followed' : path ? 'is-ignored' : undefined,
+          className: `${state}${edge.sourcePort === 'error' ? ' is-error' : ''}`.trim() || undefined,
           animated: Boolean(followed),
         };
       }),
@@ -203,6 +207,8 @@ export function Canvas({ document, selection, onSelect, change, onRefused, onDro
         nodes={nodes}
         edges={edges}
         nodeTypes={NODE_TYPES}
+        edgeTypes={EDGE_TYPES}
+        connectionLineComponent={TrackConnectionLine}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={(connection) =>

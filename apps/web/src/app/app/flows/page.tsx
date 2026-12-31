@@ -213,9 +213,9 @@ export default function FlowsPage() {
         </Empty>
       ) : null}
 
-      <ul className="cards">
+      <ul className="routes">
         {list.items.map((flow) => (
-          <li key={flow.id} className="card stack">
+          <li key={flow.id} className={`route is-${flow.status}`}>
             <div className="row between">
               <h2>
                 <Link href={`/app/flows/${flow.id}`}>{flow.name}</Link>

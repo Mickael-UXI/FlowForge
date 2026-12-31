@@ -14,43 +14,60 @@ import { FlowBadge } from '@/ui/Status';
 
 const REFRESH_MS = 5000;
 
-function Metrics({ title, data }: { title: string; data: ModeMetrics }) {
-  const rows: [string, string | number][] = [
-    ['Execuções', data.runs],
-    ['Falhas definitivas', data.failed],
-    ['Concluídas com tratamento', data.handled],
-    ['Recuperadas por nova tentativa', data.recoveredByRetry],
-    ['Duração mediana', formatDuration(data.medianDurationMs)],
-    ['Espera mediana na fila', formatDuration(data.medianQueueMs)],
+const METRICS: [string, (data: ModeMetrics) => string | number][] = [
+  ['Execuções', (data) => data.runs],
+  ['Falhas definitivas', (data) => data.failed],
+  ['Concluídas com tratamento', (data) => data.handled],
+  ['Recuperadas por nova tentativa', (data) => data.recoveredByRetry],
+  ['Duração mediana', (data) => formatDuration(data.medianDurationMs)],
+  ['Espera mediana na fila', (data) => formatDuration(data.medianQueueMs)],
+];
+
+/** Test and published runs side by side; a side with no runs has nothing to measure. */
+function MetricsBoard({ test, live }: { test: ModeMetrics; live: ModeMetrics }) {
+  if (!test.runs && !live.runs) return <p className="muted">Sem execuções no período, então não há o que medir.</p>;
+  const sides = [
+    { name: 'Testes', data: test },
+    { name: 'Publicadas', data: live },
   ];
   return (
-    <div className="card stack">
-      <h3>{title}</h3>
-      {data.runs === 0 ? (
-        <p className="muted">Sem execuções no período, então não há o que medir.</p>
-      ) : (
-        <>
-          <dl className="metrics">
-            {rows.map(([label, value]) => (
-              <div key={label}>
-                <dt className="muted small">{label}</dt>
-                <dd>{value}</dd>
-              </div>
+    <div className="table-wrap">
+      <table className="board">
+        <thead>
+          <tr>
+            <th scope="col">Medida</th>
+            {sides.map((side) => (
+              <th key={side.name} scope="col">
+                {side.name}
+              </th>
             ))}
-          </dl>
-          {data.attemptsByConnection.length ? (
-            <p className="small">
-              {data.attemptsByConnection.map((item) => (
-                <span key={item.connection}>
-                  Conexão <code>{item.connection}</code>: {item.attempts} tentativas, {item.failures} sem sucesso.{' '}
-                </span>
+          </tr>
+        </thead>
+        <tbody>
+          {METRICS.map(([label, read]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {sides.map((side) => (
+                <td key={side.name}>{side.data.runs ? read(side.data) : '—'}</td>
               ))}
-            </p>
-          ) : (
-            <p className="small muted">Nenhuma chamada de API no período.</p>
-          )}
-        </>
-      )}
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Chamadas de API</th>
+            {sides.map((side) => (
+              <td key={side.name} className="small">
+                {side.data.attemptsByConnection.length
+                  ? side.data.attemptsByConnection.map((item) => (
+                      <div key={item.connection}>
+                        <code>{item.connection}</code>: {item.attempts} tentativas, {item.failures} sem sucesso
+                      </div>
+                    ))
+                  : 'Nenhuma no período'}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -118,7 +135,7 @@ export default function DashboardPage() {
         </section>
       ) : null}
 
-      <div className="cards">
+      <div className="cards cards-pair">
         <section className="card stack" aria-labelledby="continuar">
           <h2 id="continuar">Continuar editando</h2>
           {data.continueEditing.length ? (
@@ -166,10 +183,7 @@ export default function DashboardPage() {
 
       <section className="stack" aria-labelledby="numeros">
         <h2 id="numeros">Últimos {data.metrics.days} dias</h2>
-        <div className="cards">
-          <Metrics title="Testes" data={data.metrics.test} />
-          <Metrics title="Publicadas" data={data.metrics.live} />
-        </div>
+        <MetricsBoard test={data.metrics.test} live={data.metrics.live} />
       </section>
     </div>
   );

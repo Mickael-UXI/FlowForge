@@ -23,6 +23,24 @@ test('no page scrolls sideways at 360, 768 or 1440 pixels', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test.describe('signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('no sign-in page scrolls sideways at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    const wide: string[] = [];
+    for (const path of ['/login', '/signup', '/forgot', '/reset-password?token=x']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      // The demonstration button only appears after the server answers.
+      await page.waitForLoadState('networkidle');
+      const scroll = Number(await page.evaluate('document.documentElement.scrollWidth'));
+      if (scroll > 360) wide.push(`${path} mede ${scroll}px`);
+    }
+    expect(wide).toEqual([]);
+  });
+});
+
 test('switching workspace takes the other workspace data off the screen (T18)', async ({ page }) => {
   const flow = await createFlow(page, { name: uniqueName('Privado') });
   const second = uniqueName('Outro');

@@ -25,7 +25,7 @@ export function Menu() {
           </a>
         ))}
       </nav>
-      <button type="button" className="menu-button needs-js" aria-expanded={open} aria-controls="secoes" onClick={() => setOpen(!open)}>
+      <button type="button" className="menu-button" aria-expanded={open} aria-controls="secoes" onClick={() => setOpen(!open)}>
         Menu
       </button>
     </>

@@ -4,7 +4,8 @@ import { isTrigger, outputPorts, STEP_STATUS_LABELS, type FlowNode, type StepSta
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { CircleAlert } from 'lucide-react';
 import { memo } from 'react';
-import { BLOCK_ICONS, blockName, blockSummary } from './blocks';
+import { Station } from '@/ui/Station';
+import { blockName, blockSummary } from './blocks';
 
 export type BlockData = {
   block: FlowNode;
@@ -16,15 +17,12 @@ export type BlockNode = Node<BlockData, 'block'>;
 /** One block: name, what it does, and every output with its label. */
 export const FlowNodeView = memo(function FlowNodeView({ data, selected }: NodeProps<BlockNode>) {
   const { block, issues, status } = data;
-  const Icon = BLOCK_ICONS[block.type];
   const ports = outputPorts(block);
   return (
     <div className={`fblock${isTrigger(block.type) ? ' is-trigger' : ''}${selected ? ' is-selected' : ''}${status ? ` st-${status}` : ''}`}>
       {isTrigger(block.type) ? null : <Handle type="target" position={Position.Left} id="in" aria-label={`Entrada de ${block.label}`} />}
       <div className="fblock-head">
-        <span className="fblock-icon">
-          <Icon size={18} aria-hidden="true" />
-        </span>
+        <Station type={block.type} />
         <span className="fblock-title">
           <strong>{block.label}</strong>
           <small>{blockName(block.type)}</small>

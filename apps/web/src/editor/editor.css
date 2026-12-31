@@ -30,11 +30,11 @@
   border: 1px solid transparent;
   border-radius: 0.4rem;
   background: transparent;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 650;
+  font-size: 1.125rem;
+  font-weight: 800;
   padding: 0.15rem 0.35rem;
   margin-left: -0.35rem;
+  text-overflow: ellipsis;
 }
 .name-input:hover,
 .name-input:focus {
@@ -146,39 +146,72 @@
 }
 .palette-item {
   display: flex;
-  min-height: 2.75rem;
+  min-height: 3rem;
   flex: 1;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.7rem;
   border: 1px solid var(--border);
   border-radius: 0.6rem;
   background: var(--bg);
-  padding: 0 0.7rem;
+  color: var(--text);
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
   text-align: left;
   cursor: grab;
 }
 .palette-item:hover:not(:disabled) {
-  border-color: var(--wire);
+  border-color: var(--casing);
+}
+.palette-item .station {
+  width: 2rem;
+  height: 2rem;
 }
 
-/* -------------------------------------------------------------- blocks */
+/* -------------------------------------------------------------- tracks and stations */
 
 .editor .react-flow {
   --xy-background-color: var(--bg);
   --xy-background-pattern-color: var(--border);
-  --xy-edge-stroke: var(--outline);
-  --xy-edge-stroke-width: 2;
+  --xy-edge-stroke: var(--rail);
+  --xy-edge-stroke-width: 4;
   --xy-edge-stroke-selected: var(--link);
 }
-.editor .react-flow__edge.selected .react-flow__edge-path {
-  stroke-width: 3.5;
+.editor .react-flow__edge .track-casing {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 9;
+  stroke-linecap: round;
 }
-.editor .react-flow__edge.is-followed .react-flow__edge-path {
-  stroke: var(--wire);
-  stroke-width: 3.5;
+.editor .react-flow__edge path.react-flow__edge-path {
+  stroke: var(--rail);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.editor .react-flow__edge.is-error path.react-flow__edge-path {
+  stroke: var(--error);
+  stroke-dasharray: 2 9;
+}
+.editor .react-flow__edge.selected .track-casing {
+  stroke: var(--link);
+  stroke-width: 10;
+}
+/* The way a run went lights up in lime, inside an ink casing so it reads on paper. */
+.editor .react-flow__edge.is-followed .track-casing {
+  stroke: var(--casing);
+}
+.editor .react-flow__edge.is-followed path.react-flow__edge-path {
+  stroke: var(--lime);
+  stroke-width: 5;
+  stroke-dasharray: 16 5;
 }
 .editor .react-flow__edge.is-ignored {
   opacity: 0.35;
+}
+.editor .track-pending {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
 }
 .editor .react-flow__node:focus-visible .fblock {
   outline: 3px solid var(--link);
@@ -187,32 +220,22 @@
 .fblock {
   width: 15rem;
   border: 2px solid var(--outline);
-  border-radius: 0.8rem;
+  border-radius: 0.9rem;
   background: var(--surface);
   color: var(--text);
 }
 .fblock.is-trigger {
-  border-top-width: 6px;
-  border-top-color: var(--primary);
+  border-color: var(--casing);
 }
 .fblock.is-selected {
   border-color: var(--link);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 35%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--link) 35%, transparent);
 }
 .fblock-head {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.55rem 0.65rem 0;
-}
-.fblock-icon {
-  display: inline-grid;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  place-items: center;
-  border-radius: 0.5rem;
-  background: var(--surface-2);
+  gap: 0.6rem;
+  padding: 0.6rem 0.65rem 0;
 }
 .fblock-title {
   display: grid;
@@ -222,6 +245,7 @@
 }
 .fblock-title strong {
   overflow: hidden;
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -233,7 +257,7 @@
   align-items: center;
   gap: 0.15rem;
   color: var(--error);
-  font-weight: 700;
+  font-weight: 800;
 }
 .fblock-summary,
 .fblock-state {
@@ -246,7 +270,8 @@
 }
 .fblock-state {
   font-family: var(--font-body);
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 800;
 }
 .fblock-ports {
   padding-bottom: 0.35rem;
@@ -257,17 +282,21 @@
   min-height: 1.6rem;
   align-items: center;
   justify-content: flex-end;
-  font-size: 0.8rem;
-  padding-right: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding-right: 0.8rem;
 }
 .fblock-ports li.is-error {
   color: var(--error);
 }
 .editor .react-flow__handle {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--surface);
-  background: var(--link);
+  width: 15px;
+  height: 15px;
+  border: 3px solid var(--casing);
+  background: var(--surface);
+}
+.editor .fblock-ports li.is-error .react-flow__handle {
+  border-color: var(--error);
 }
 /* A larger touch area than the dot that is drawn. */
 .editor .react-flow__handle::after {
@@ -276,11 +305,11 @@
   inset: -10px;
 }
 .editor .react-flow__handle.valid {
-  background: var(--success);
+  background: var(--lime);
 }
 .fblock.st-running {
   border-color: var(--running);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--running) 45%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--running) 45%, transparent);
 }
 .fblock.st-waiting {
   border-color: var(--waiting);
@@ -288,13 +317,16 @@
 }
 .fblock.st-succeeded {
   border-color: var(--success);
+  border-width: 3px;
 }
 .fblock.st-failed {
   border-color: var(--error);
+  border-width: 3px;
 }
 .fblock.st-handled_failure,
 .fblock.st-uncertain {
   border-color: var(--warning);
+  border-width: 3px;
 }
 .fblock.st-skipped,
 .fblock.st-cancelled {
@@ -443,7 +475,7 @@
 
 @media (max-width: 56rem) {
   .editor {
-    height: calc(100dvh - 3.55rem);
+    height: calc(100dvh - 3.5rem);
   }
   .editor-actions {
     width: 100%;

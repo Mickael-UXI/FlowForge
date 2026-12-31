@@ -110,13 +110,10 @@ importers:
       '@flowforge/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@fontsource-variable/sora':
+      '@fontsource-variable/overpass':
         specifier: 6.0.2
         version: 6.0.2
-      '@fontsource/ibm-plex-mono':
-        specifier: 6.0.2
-        version: 6.0.2
-      '@fontsource/ibm-plex-sans':
+      '@fontsource-variable/overpass-mono':
         specifier: 6.0.2
         version: 6.0.2
       '@xyflow/react':
@@ -906,14 +903,11 @@ packages:
   '@fastify/swagger@9.10.0':
     resolution: {integrity: sha512-29BHpYYAApaxRmdi/yFFmVNihO//RpNl2OkJmkAKsThioo/j4E110DwWDCzje75NlHS/n0YsbnJt7boJfJG4dA==}
 
-  '@fontsource-variable/sora@6.0.2':
-    resolution: {integrity: sha512-Wn9PQTQKLFC9fQgFlUO5GRidWig/vuOxue5LgG4pdivf4yxBJHVBHU8CYwY6wk2zmJgLK2mQ9SeYcsbi7Be1iQ==}
+  '@fontsource-variable/overpass-mono@6.0.2':
+    resolution: {integrity: sha512-wYBdZvm5Ksms9asRWBkGFUeZ0sSciRlK3Phr9aHl5fnVoizGi10YZmZXbcnHEqoVdShZZ9n5IuUonMdPzVh3mQ==}
 
-  '@fontsource/ibm-plex-mono@6.0.2':
-    resolution: {integrity: sha512-V/9XUpu/iwziyfqqoXkUIaj5ZtlEqXOazKImPg9WSL2vlx4GK1zUhSgnquJuv8S4f+FGAl9YdQCBsa16OR0sig==}
-
-  '@fontsource/ibm-plex-sans@6.0.2':
-    resolution: {integrity: sha512-7s9OscetDjRxhxnKYTVwxU0tWCOy0vIY+NJITU1eKiPfGSNL/LXChlNDi4woQwtAVj8JH7Rl8B1ZAAWP96csNA==}
+  '@fontsource-variable/overpass@6.0.2':
+    resolution: {integrity: sha512-V5ONyycHkeiC7CNfNcwSgjhVP3FXiMSEu9x+mI8bRKkH5SE/fDh2tBpK5wx8vtgyw94ZnkWZ4ZWlh5I1+nGsow==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3357,11 +3351,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@fontsource-variable/sora@6.0.2': {}
+  '@fontsource-variable/overpass-mono@6.0.2': {}
 
-  '@fontsource/ibm-plex-mono@6.0.2': {}
-
-  '@fontsource/ibm-plex-sans@6.0.2': {}
+  '@fontsource-variable/overpass@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

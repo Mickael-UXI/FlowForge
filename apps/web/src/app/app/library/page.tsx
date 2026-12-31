@@ -55,35 +55,41 @@ export default function LibraryPage() {
         </Empty>
       ) : null}
 
-      <ul className="cards cards-wide">
+      <ul className="routes">
         {list.items.map((template) => (
-          <li key={template.slug} className="card stack">
-            <div className="row between">
-              <h2>{template.name}</h2>
-              <span className="badge">{template.category}</span>
-            </div>
-            <p>{template.description}</p>
-            <FlowPreview document={template.document} />
-            <details>
-              <summary>Entrada, resultado esperado e requisitos</summary>
+          <li key={template.slug} className="route">
+            <div className="route-split">
               <div className="stack">
-                <JsonView value={template.sampleInput} label="Entrada de exemplo" />
-                <p className="small">
-                  <strong>Esperado: </strong>
-                  {template.expected}
-                </p>
-                <p className="small">
-                  <strong>Precisa de: </strong>
-                  {template.requirements.length ? template.requirements.join('; ') : 'nada além do próprio FlowForge'}
-                </p>
+                <div className="row between">
+                  <h2>{template.name}</h2>
+                  <span className="badge">{template.category}</span>
+                </div>
+                <p>{template.description}</p>
+                <details>
+                  <summary>Entrada, resultado esperado e requisitos</summary>
+                  <div className="stack">
+                    <JsonView value={template.sampleInput} label="Entrada de exemplo" />
+                    <p className="small">
+                      <strong>Esperado: </strong>
+                      {template.expected}
+                    </p>
+                    <p className="small">
+                      <strong>Precisa de: </strong>
+                      {template.requirements.length ? template.requirements.join('; ') : 'nada além do próprio FlowForge'}
+                    </p>
+                  </div>
+                </details>
+                {can('edit') ? (
+                  <div className="row">
+                    <button type="button" className="btn btn-primary" disabled={creating} onClick={() => void create({ templateSlug: template.slug })}>
+                      <Copy size={16} aria-hidden="true" />
+                      Usar modelo
+                    </button>
+                  </div>
+                ) : null}
               </div>
-            </details>
-            {can('edit') ? (
-              <button type="button" className="btn btn-primary" disabled={creating} onClick={() => void create({ templateSlug: template.slug })}>
-                <Copy size={16} aria-hidden="true" />
-                Usar modelo
-              </button>
-            ) : null}
+              <FlowPreview document={template.document} />
+            </div>
           </li>
         ))}
       </ul>

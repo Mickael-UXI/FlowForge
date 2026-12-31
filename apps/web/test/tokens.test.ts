@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8');
+/** A token is a light and dark pair, or one colour that serves both themes. */
 const tokens = new Map(
-  [...css.matchAll(/--([\w-]+):\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/gi)].map((match) => [match[1]!, [match[2]!, match[3]!]]),
+  [...css.matchAll(/--([\w-]+):\s*(?:light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)|(#[0-9a-f]{6}));/gi)].map((match) => [
+    match[1]!,
+    match[4] ? [match[4], match[4]] : [match[2]!, match[3]!],
+  ]),
 );
 
 function luminance(hex: string): number {

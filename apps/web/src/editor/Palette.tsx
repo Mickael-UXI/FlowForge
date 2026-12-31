@@ -3,7 +3,8 @@
 import { BLOCK_CATEGORIES, BLOCKS, type NodeType } from '@flowforge/engine';
 import { Star } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
-import { BLOCK_ICONS, readFavorites, writeFavorites } from './blocks';
+import { Station } from '@/ui/Station';
+import { readFavorites, writeFavorites } from './blocks';
 import { DRAG_TYPE } from './Canvas';
 
 interface Props {
@@ -59,7 +60,6 @@ export function Palette({ onInsert, hint, searchRef, disabled }: Props) {
           <h3 className="palette-title">{group.title}</h3>
           <ul className="palette">
             {group.items.map((block) => {
-              const Icon = BLOCK_ICONS[block.type];
               const favorite = favorites.includes(block.type);
               return (
                 <li key={block.type}>
@@ -75,7 +75,7 @@ export function Palette({ onInsert, hint, searchRef, disabled }: Props) {
                     }}
                     onClick={() => onInsert(block.type)}
                   >
-                    <Icon size={18} aria-hidden="true" />
+                    <Station type={block.type} />
                     <span>{block.label}</span>
                   </button>
                   <button type="button" className="btn btn-quiet btn-icon" aria-pressed={favorite} onClick={() => toggle(block.type)}>
