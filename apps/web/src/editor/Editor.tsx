@@ -17,6 +17,7 @@ import { useReactFlow } from '@xyflow/react';
 import { CircleAlert, FlaskConical, History, Redo2, Rocket, Save, Undo2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ApiFailure} from '@/lib/api';
 import { api, currentWorkspace } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
@@ -168,8 +169,10 @@ export function Editor({ flow, onFlow, reload }: { flow: FlowDetail; onFlow: (fl
         remove(selection.nodes, selection.edges);
       } else if (key === '/') {
         event.preventDefault();
-        setPanel('blocks');
-        requestAnimationFrame(() => search.current?.focus());
+        // Focus within this event: the next key press may arrive before the next frame.
+        flushSync(() => setPanel('blocks'));
+        search.current?.focus();
+        search.current?.select();
       }
     };
     window.addEventListener('keydown', onKey);

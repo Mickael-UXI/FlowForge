@@ -108,3 +108,21 @@ test('from template to a published version, recovering from a temporary failure'
   await page.getByRole('dialog').getByRole('button', { name: /Publicar/ }).click();
   await expect(page.getByRole('dialog', { name: 'Versão v1 publicada' })).toBeVisible();
 });
+
+test('the search shortcut is ready for the very next key and replaces the previous term', async ({ page }) => {
+  // A slow device: the next frame is late, the next key press is not.
+  await page.addInitScript(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => window.setTimeout(() => frame(callback), 300);
+  });
+  const flow = await createFlow(page, { name: uniqueName('Atalho') });
+  await page.goto(`/app/flows/${flow.id}`);
+  const search = page.getByRole('searchbox', { name: /Buscar bloco/ });
+  await search.fill('iniciar');
+  await search.blur();
+
+  await page.keyboard.press('/');
+  await page.keyboard.type('guardar');
+
+  await expect(search).toHaveValue('guardar');
+});
