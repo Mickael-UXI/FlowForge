@@ -9,7 +9,7 @@ import { liveMessage, useRun } from '@/lib/useRun';
 import { FlowPreview } from '@/ui/FlowPreview';
 import { JsonView } from '@/ui/JsonView';
 import { RunActions } from '@/ui/RunActions';
-import { RunSteps } from '@/ui/RunSteps';
+import { RetentionNotice, RunSteps } from '@/ui/RunSteps';
 import { ErrorState, Loading } from '@/ui/States';
 import { ModeBadge, RunBadge } from '@/ui/Status';
 
@@ -62,11 +62,7 @@ function Detail() {
           </div>
         </div>
       ) : null}
-      {run.payloadRemoved ? (
-        <p className="notice tone-warning">
-          <span>Os dados desta execução foram removidos pela política de retenção. Estados e tempos continuam disponíveis.</span>
-        </p>
-      ) : null}
+      {run.payloadRemoved ? <RetentionNotice /> : null}
 
       <RunActions run={run} onChanged={reload} onNewRun={(next) => router.push(`/app/runs/${next}`)} />
 

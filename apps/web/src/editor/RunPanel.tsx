@@ -7,7 +7,7 @@ import { formatDateTime, formatDuration } from '@/lib/format';
 import { useResource } from '@/lib/resource';
 import { liveMessage, type Connection } from '@/lib/useRun';
 import { RunActions } from '@/ui/RunActions';
-import { RunSteps } from '@/ui/RunSteps';
+import { RetentionNotice, RunSteps } from '@/ui/RunSteps';
 import { ModeBadge, RunBadge } from '@/ui/Status';
 
 interface Props {
@@ -92,6 +92,7 @@ export function RunPanel({ flowId, open, onToggle, run, events, connection, foll
                     <dd className="mono">{run.eventId ?? '—'}</dd>
                   </div>
                 </dl>
+                {run.payloadRemoved ? <RetentionNotice /> : null}
                 <RunActions run={run} onChanged={onChanged} onNewRun={onPick} />
                 <RunSteps steps={run.steps} />
                 <Link href={`/app/runs/${run.id}`}>Abrir a página desta execução</Link>

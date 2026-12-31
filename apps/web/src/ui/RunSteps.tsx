@@ -35,6 +35,14 @@ function Evaluated({ detail }: { detail: Record<string, unknown> }) {
   );
 }
 
+export function RetentionNotice() {
+  return (
+    <p className="notice tone-warning">
+      <span>Os dados desta execução foram removidos pela política de retenção. Estados e tempos continuam disponíveis.</span>
+    </p>
+  );
+}
+
 export function RunSteps({ steps, open }: { steps: StepView[]; open?: string | null }) {
   if (!steps.length) return <p className="muted">Nenhum bloco foi iniciado ainda.</p>;
   return (
