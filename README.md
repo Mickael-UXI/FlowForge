@@ -2,6 +2,8 @@
 
 # FlowForge
 
+⚡ FlowForge — Plataforma de automação visual com editor de blocos arrastáveis, integração com APIs e webhooks, agendamentos, condições e ramificações, histórico de execuções, tratamento automático de erros e biblioteca de automações prontas.
+
 **Arraste. Conecte. Automatize.** Editor visual de automações: receba eventos, tome decisões, chame APIs,
 agende execuções e acompanhe o que aconteceu em cada passo.
 
@@ -89,7 +91,9 @@ pnpm build && pnpm start
 pnpm smoke              # com os serviços no ar: site, API e uma execução pelo worker
 ```
 
-A situação de cada critério de aceitação está em [docs/PROGRESSO.md](docs/PROGRESSO.md).
+A situação de cada critério de aceitação está em [docs/PROGRESSO.md](docs/PROGRESSO.md). A revisão técnica,
+com os defeitos encontrados, as medições de desempenho e como desfazer uma implantação, está em
+[docs/REVISAO-FLOWFORGE.md](docs/REVISAO-FLOWFORGE.md).
 
 ## Limites conhecidos
 
