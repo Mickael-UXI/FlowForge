@@ -13,6 +13,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "pnpm -r --if-present build",
     "start": "node scripts/dev.mjs --production",
+    "smoke": "node scripts/smoke.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @flowforge/web typecheck",
     "test": "vitest run --project unit",
