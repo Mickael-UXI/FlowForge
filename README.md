@@ -53,7 +53,7 @@ efeitos; qualquer divergência encerra com erro. No fim ele mostra os endereços
 
 ## Primeira automação
 
-1. Entre em http://localhost:3000/login pelo botão da conta de demonstração.
+1. Em http://localhost:3000/login, clique em **Preencher a conta de demonstração local** e depois em **Entrar**.
 2. **Biblioteca → Triagem de pedidos → Usar modelo**.
 3. **Testar → Executar teste** com `{"pedidoId":"P-1042","totalCentavos":50000,"canal":"loja"}`. A API de
    demonstração responde 503, o FlowForge tenta de novo e grava um único registro em `revisao`.

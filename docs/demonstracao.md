@@ -1,7 +1,7 @@
 # Roteiro de 3 minutos
 
-Antes: `pnpm setup:local` e `pnpm dev`. Entre em http://localhost:3000/login pelo botão da conta de
-demonstração.
+Antes: `pnpm setup:local` e `pnpm dev`. Em http://localhost:3000/login, clique em **Preencher a conta de
+demonstração local** e depois em **Entrar**.
 
 **1. Do modelo ao teste (1 min).** Biblioteca → *Triagem de pedidos* → **Usar modelo**. A cópia chega
 inativa. Mostre o canvas: evento, condição "R$ 500 ou mais?", revisão e três destinos.
