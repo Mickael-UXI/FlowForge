@@ -2,10 +2,12 @@
  * Executes runs from the queue and coordinates time: timers, outbox, schedule,
  * reconciliation and retention. Several instances can run side by side.
  */
+import { listenForOutbox } from '@flowforge/db';
 import {
   advanceRun,
   applyRetention,
   beat,
+  coalesce,
   createRunQueue,
   createRunWorker,
   reconcile,
@@ -17,6 +19,7 @@ import {
 } from '@flowforge/runtime';
 
 const INTERVALS = {
+  // Fallback for queued work; the database normally announces it at once.
   dispatchMs: 250,
   scheduleMs: 5_000,
   reconcileMs: 15_000,
@@ -48,9 +51,19 @@ function every(name: string, ms: number, task: () => Promise<unknown>) {
   tick();
 }
 
+const dispatch = coalesce(
+  () => relayOutbox(rt, queue.publish),
+  (error) => console.error(`despacho: ${error.message}`),
+);
+const stopListening = await listenForOutbox(requireEnv('DATABASE_URL'), () => {
+  if (stopping) return;
+  const current = dispatch.request().finally(() => running.delete(current));
+  running.add(current);
+});
+
 every('despacho', INTERVALS.dispatchMs, async () => {
   await tickTimers(rt);
-  await relayOutbox(rt, queue.publish);
+  await dispatch.request();
 });
 every('agendador', INTERVALS.scheduleMs, async () => {
   await schedulerTick(rt);
@@ -66,6 +79,7 @@ async function shutdown() {
   if (stopping) return;
   stopping = true;
   timers.forEach(clearTimeout);
+  await stopListening();
   await worker.close();
   await Promise.allSettled([...running]);
   await queue.close();

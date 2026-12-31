@@ -1,4 +1,5 @@
 export * from './audit';
+export * from './coalesce';
 export * from './connections';
 export * from './context';
 export * from './env';

@@ -21,7 +21,7 @@ import {
   type StartRunInput,
 } from '../src';
 
-const DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgres://flowforge:flowforge@127.0.0.1:5432/flowforge_test';
+export const DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgres://flowforge:flowforge@127.0.0.1:5432/flowforge_test';
 const kit = (file: string) => fileURLToPath(new URL(`../../../exemplos/${file}`, import.meta.url));
 
 export const loadModel = (slug: string): FlowDocument => JSON.parse(readFileSync(kit(`modelos/${slug}.json`), 'utf8')) as FlowDocument;
@@ -47,9 +47,9 @@ export function createTestClock(start: string) {
   };
 }
 
-export async function createHarness() {
-  const handle = connectDatabase(DATABASE_URL);
-  await migrateDatabase(handle.db);
+export async function createHarness({ url = DATABASE_URL, migrations }: { url?: string; migrations?: string } = {}) {
+  const handle = connectDatabase(url);
+  await migrateDatabase(handle.db, migrations);
   await handle.db.execute(sql`truncate table "user", workspace, template, mail_message, heartbeat restart identity cascade`);
 
   const demo = createDemoServer(loadKitScripts(kit('cenarios.json')));
