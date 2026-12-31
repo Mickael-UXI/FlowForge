@@ -6,14 +6,26 @@ const [entry, outfile] = process.argv.slice(2);
 const manifest = JSON.parse(await readFile('package.json', 'utf8'));
 const external = new Set();
 
+/** Internal packages live in either workspace folder. */
+async function manifestOf(name) {
+  const folder = name.split('/')[1];
+  for (const root of ['../../packages', '../../apps']) {
+    try {
+      return JSON.parse(await readFile(`${root}/${folder}/package.json`, 'utf8'));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  throw new Error(`Pacote do workspace não encontrado: ${name}`);
+}
+
 async function collect(dependencies) {
   for (const name of Object.keys(dependencies ?? {})) {
     if (!name.startsWith('@flowforge/')) {
       external.add(name);
       continue;
     }
-    const nested = JSON.parse(await readFile(`../../packages/${name.split('/')[1]}/package.json`, 'utf8'));
-    await collect(nested.dependencies);
+    await collect((await manifestOf(name)).dependencies);
   }
 }
 await collect(manifest.dependencies);
