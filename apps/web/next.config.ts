@@ -7,7 +7,7 @@ const config: NextConfig = {
   transpilePackages: ['@flowforge/engine'],
   poweredByHeader: false,
   devIndicators: false,
-  // Keep the dev server from writing assistant instruction files into the project.
+  // Keep the framework from adding or rewriting project files on its own.
   agentRules: false,
   experimental: { agentUpgrade: false },
   async rewrites() {
