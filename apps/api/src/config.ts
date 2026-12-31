@@ -10,6 +10,8 @@ export interface ApiConfig {
   smtpUrl: string | undefined;
   smtpFrom: string;
   authRateLimit: boolean;
+  /** Addresses of reverse proxies whose X-Forwarded-For can be believed. */
+  trustedProxies?: string | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
@@ -24,5 +26,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     smtpUrl: env.SMTP_URL || undefined,
     smtpFrom: env.SMTP_FROM || 'FlowForge <no-reply@localhost>',
     authRateLimit: env.FLOWFORGE_AUTH_RATE_LIMIT !== '0',
+    trustedProxies: env.FLOWFORGE_TRUSTED_PROXIES || undefined,
   };
 }

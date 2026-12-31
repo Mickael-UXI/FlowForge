@@ -17,6 +17,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { createAccess, type Services } from './context';
 import { flowRoutes } from './routes/flows';
+import { CLIENT_IP_HEADER } from './auth';
 import { libraryRoutes } from './routes/library';
 import { runRoutes } from './routes/runs';
 import { teamRoutes } from './routes/team';
@@ -30,7 +31,8 @@ export async function buildApp(services: Services, options: { logger?: boolean }
     genReqId: () => randomUUID(),
     requestIdHeader: 'x-correlation-id',
     bodyLimit: 512 * 1024,
-    trustProxy: '127.0.0.1',
+    // Off unless configured: a client could otherwise choose its own address.
+    trustProxy: config.trustedProxies ?? false,
   });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
@@ -78,10 +80,13 @@ export async function buildApp(services: Services, options: { logger?: boolean }
     url: '/api/auth/*',
     schema: { hide: true },
     async handler(request, reply) {
+      const headers = fromNodeHeaders(request.headers);
+      // Login limits are counted per the address the server saw, never one the client sent.
+      headers.set(CLIENT_IP_HEADER, request.ip);
       const response = await auth.handler(
         new Request(new URL(request.url, config.webUrl), {
           method: request.method,
-          headers: fromNodeHeaders(request.headers),
+          headers,
           ...(request.method === 'POST' && request.body ? { body: JSON.stringify(request.body) } : {}),
         }),
       );
@@ -119,7 +124,7 @@ export async function buildApp(services: Services, options: { logger?: boolean }
   libraryRoutes(app, services, access);
   teamRoutes(app, services, access);
 
-  app.get('/v1/health', async () => ({ status: 'ok' }));
+  app.get('/v1/health', async () => ({ status: 'ok', demo: config.demo }));
 
   app.get('/v1/system', async (request) => {
     await access.member(request);

@@ -134,6 +134,8 @@ export interface RecordView {
 }
 
 export interface RunDetail extends RunSummary {
+  /** Identifier of the signed event that started the run, if any. */
+  eventId: string | null;
   document: FlowDocument;
   input: unknown;
   error: { nodeId?: string; errorClass: string; message: string; httpStatus?: number; handlerError?: { nodeId: string; message: string } } | null;
