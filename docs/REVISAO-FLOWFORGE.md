@@ -51,8 +51,13 @@ Cada correção teve o teste visto falhando antes e passando depois.
 
 ### Hipóteses e observações
 
-- **Retomada de esperas (B08):** o atraso depois do vencimento subiu de 131 ms para 156 a 177 ms de mediana.
-  A comparação lado a lado entre o worker antigo e o novo está em andamento.
+- **Retomada de esperas (B08), em aberto:** com o worker novo, o atraso depois do vencimento subiu cerca de
+  20 ms na mediana e 100 ms no p95. Medido com os dois workers alternados nas mesmas condições. O limite por
+  workspace foi descartado como causa (desligado, o atraso não muda). A explicação provável, ainda não
+  isolada: antes, as execuções começavam alinhadas ao ciclo de 250 ms que acorda os temporizadores; agora
+  começam assim que são aceitas, e o vencimento cai em qualquer ponto do ciclo. O pior caso continua sendo
+  um ciclo, e a execução inteira termina cerca de 110 ms antes. Melhoria possível: acordar o worker no
+  vencimento do próximo temporizador.
 
 - **Dependência de desenvolvimento com aviso:** `pnpm audit` aponta uma falha moderada no `esbuild` antigo
   trazido por `drizzle-kit` (GHSA-67mh-4wv8-2f99). Ela atinge o servidor de desenvolvimento do `esbuild`,
@@ -155,13 +160,15 @@ melhora. Diferenças dentro da oscilação entre rodadas são marcadas como inco
 | B04 | 3 rodadas de 100 webhooks | Aceite durável, mediana (ms) | 15,3 / 11,5 / 10,4 | 12,5 / 11,7 / 9,9 | inconclusivo | 0 erros |
 | B04 | Idem | Espera na fila, mediana (ms) | 205 / 213 / 218 | 8 / 7 / 6 | +97% | Efeito de FF-001 |
 | B04 | Idem | Até o primeiro efeito, mediana (ms) | 232 / 233 / 234 | 29 / 26 / 21 | +89% | Reentrega: mesma execução, um registro |
-| B05 | Rajada de 40 por workspace, 3 rodadas | Concluídas por segundo | 98,8 / 98,6 / 91,0 | 92,4 / 98,8 / 107,0 | inconclusivo | 0 erros |
-| B05 | Idem | Fila da 1ª equipe, mediana por rodada (ms) | 260 / 264 / 348 | 408 / 396 / 409 | −55% | **Piora esperada** com o limite de FF-003 |
-| B05 | Idem | Fila da 2ª equipe, mediana por rodada (ms) | 413 / 417 / 517 | 225 / 206 / 168 | +51% | A segunda equipe deixa de esperar atrás da primeira |
+| B05 | Rajada de 40 por workspace; worker antigo e novo alternados, 3 pares de 3 rodadas | Concluídas por segundo | 77 (66 a 85) | 87 (84 a 93) | inconclusivo | 0 erros; a máquina oscila entre execuções |
+| B05 | Idem | Fila da 1ª equipe, mediana (ms) | 359 (310 a 432) | 499 (486 a 513) | −39% | **Piora esperada** com o limite de FF-003 |
+| B05 | Idem | Fila da 2ª equipe, mediana (ms) | 610 (517 a 676) | 280 (218 a 283) | +54% | A segunda equipe deixa de esperar atrás da primeira |
 | B06 | 3 rodadas de 100 pedidos | Primeira página com 1 mil e 10 mil execuções, mediana (ms) | 7,1 e 5,8 | 6,1 e 5,3 | inconclusivo | Código não mudou; paginação completa e sem repetição; 20 340 bytes |
 | B07 | 5 cliques | Do clique à conclusão na tela, mediana (ms) | 845 | 66 | inconclusivo | Distribuição com dois patamares (≈60 e ≈870 ms) nas duas medições |
 | B07 | 20 aberturas e fechamentos | Memória, DOM, ouvintes | 9,4→9,9 MB; 5442→5442; 660→660 | 9,1→9,5 MB; 2107→2107; 585→585 | estável | Zero conexões abertas ao sair |
-| B08 | 40 esperas de 2 s | Atraso depois do vencimento, mediana (ms) | 131 | 156 a 177 | em comparação | Nenhuma espera encurtada |
+| B08 | 40 esperas de 2 s; worker antigo e novo alternados, 3 pares | Atraso depois do vencimento, mediana (ms) | 147 (147 a 150) | 167 (166 a 177) | −14% | Nenhuma espera encurtada; efeito colateral de FF-001 |
+| B08 | Idem | Atraso depois do vencimento, p95 (ms) | 187 (166 a 251) | 286 (285 a 291) | −53% | Continua dentro de um ciclo de 250 ms mais o processamento |
+| B08 | Idem | Da fila ao efeito, descontada a espera, mediana (ms) | 316 (294 a 334) | 205 (198 a 213) | +35% | O fluxo com espera termina antes |
 
 As medições do navegador (B01, B02, B07) valem para a interface medida. Depois de uma troca de desenho,
 precisam ser repetidas.
