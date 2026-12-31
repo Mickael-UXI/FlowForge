@@ -1,0 +1,401 @@
+{
+  "format": "flowforge-cenarios",
+  "version": 1,
+  "cenarios": [
+    {
+      "id": "pedido-abaixo-do-limite",
+      "model": "triagem-pedidos",
+      "description": "49999 centavos: registro normal, sem chamar a API.",
+      "input": {
+        "pedidoId": "P-1001",
+        "totalCentavos": 49999,
+        "canal": "site"
+      },
+      "responses": [],
+      "expect": {
+        "list": "normal",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {
+          "totalCentavos": 49999
+        }
+      }
+    },
+    {
+      "id": "pedido-com-falha-temporaria",
+      "model": "triagem-pedidos",
+      "description": "503 e depois 200: espera 1 s e registra a revisão.",
+      "input": {
+        "pedidoId": "P-1042",
+        "totalCentavos": 50000,
+        "canal": "loja"
+      },
+      "responses": [
+        {
+          "status": 503
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "rev-901",
+            "situacao": "aberta"
+          }
+        }
+      ],
+      "expect": {
+        "list": "revisao",
+        "status": "succeeded",
+        "httpCalls": 2,
+        "waitSeconds": 1,
+        "fields": {
+          "revisao.id": "rev-901",
+          "pedidoId": "P-1042"
+        }
+      }
+    },
+    {
+      "id": "pedido-api-indisponivel",
+      "model": "triagem-pedidos",
+      "description": "Três respostas 503: pendência tratada.",
+      "input": {
+        "pedidoId": "P-1043",
+        "totalCentavos": 72000,
+        "canal": "loja"
+      },
+      "responses": [
+        {
+          "status": 503
+        }
+      ],
+      "expect": {
+        "list": "pendencias",
+        "status": "completed_with_handling",
+        "httpCalls": 3,
+        "waitSeconds": 3,
+        "fields": {
+          "erro.status": 503
+        }
+      }
+    },
+    {
+      "id": "pedido-recusado",
+      "model": "triagem-pedidos",
+      "description": "422 não é repetido: pendência após uma tentativa.",
+      "input": {
+        "pedidoId": "P-1044",
+        "totalCentavos": 61000,
+        "canal": "loja"
+      },
+      "responses": [
+        {
+          "status": 422,
+          "body": {
+            "erro": "dados inválidos"
+          }
+        }
+      ],
+      "expect": {
+        "list": "pendencias",
+        "status": "completed_with_handling",
+        "httpCalls": 1,
+        "waitSeconds": 0,
+        "fields": {
+          "erro.status": 422
+        }
+      }
+    },
+    {
+      "id": "estoque-baixo",
+      "model": "estoque-diario",
+      "description": "3 unidades: reposição.",
+      "input": {},
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "disponiveis": 3
+          }
+        }
+      ],
+      "expect": {
+        "list": "reposicao",
+        "status": "succeeded",
+        "httpCalls": 1,
+        "waitSeconds": 0,
+        "fields": {
+          "estoque.disponiveis": 3
+        }
+      }
+    },
+    {
+      "id": "estoque-suficiente",
+      "model": "estoque-diario",
+      "description": "12 unidades: saldo suficiente.",
+      "input": {},
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "disponiveis": 12
+          }
+        }
+      ],
+      "expect": {
+        "list": "saldo-suficiente",
+        "status": "succeeded",
+        "httpCalls": 1,
+        "waitSeconds": 0,
+        "fields": {
+          "estoque.disponiveis": 12
+        }
+      }
+    },
+    {
+      "id": "contato-do-site",
+      "model": "origem-contatos",
+      "description": "Origem site.",
+      "input": {
+        "nome": "Ana Souza",
+        "origem": "site",
+        "mensagem": "Olá"
+      },
+      "responses": [],
+      "expect": {
+        "list": "contatos-site",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {
+          "nome": "Ana Souza"
+        }
+      }
+    },
+    {
+      "id": "contato-de-evento",
+      "model": "origem-contatos",
+      "description": "Origem evento.",
+      "input": {
+        "nome": "Caio Prado",
+        "origem": "evento"
+      },
+      "responses": [],
+      "expect": {
+        "list": "contatos-evento",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {
+          "nome": "Caio Prado"
+        }
+      }
+    },
+    {
+      "id": "contato-de-outra-origem",
+      "model": "origem-contatos",
+      "description": "Origem desconhecida usa a opção padrão.",
+      "input": {
+        "nome": "Bia Nunes",
+        "origem": "indicacao"
+      },
+      "responses": [],
+      "expect": {
+        "list": "contatos-outros",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {
+          "origem": "indicacao"
+        }
+      }
+    },
+    {
+      "id": "api-lenta",
+      "model": "saude-api",
+      "description": "Resposta em 1200 ms.",
+      "input": {},
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "status": "ok"
+          },
+          "delayMs": 1200
+        }
+      ],
+      "expect": {
+        "list": "lento",
+        "status": "succeeded",
+        "httpCalls": 1,
+        "waitSeconds": 0,
+        "fields": {}
+      }
+    },
+    {
+      "id": "api-dentro-da-meta",
+      "model": "saude-api",
+      "description": "Resposta em 300 ms.",
+      "input": {},
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "status": "ok"
+          },
+          "delayMs": 300
+        }
+      ],
+      "expect": {
+        "list": "dentro-da-meta",
+        "status": "succeeded",
+        "httpCalls": 1,
+        "waitSeconds": 0,
+        "fields": {}
+      }
+    },
+    {
+      "id": "api-fora-do-ar",
+      "model": "saude-api",
+      "description": "Três respostas 503.",
+      "input": {},
+      "responses": [
+        {
+          "status": 503
+        }
+      ],
+      "expect": {
+        "list": "indisponibilidade",
+        "status": "completed_with_handling",
+        "httpCalls": 3,
+        "waitSeconds": 3,
+        "fields": {
+          "erro.status": 503
+        }
+      }
+    },
+    {
+      "id": "chamado-urgente",
+      "model": "suporte",
+      "description": "Urgente vai ao plantão.",
+      "input": {
+        "assunto": "Sistema fora do ar",
+        "prioridade": "urgente"
+      },
+      "responses": [],
+      "expect": {
+        "list": "plantao",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {}
+      }
+    },
+    {
+      "id": "chamado-comum",
+      "model": "suporte",
+      "description": "Prioridade normal vai à fila geral.",
+      "input": {
+        "assunto": "Dúvida sobre fatura",
+        "prioridade": "normal"
+      },
+      "responses": [],
+      "expect": {
+        "list": "fila-geral",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {}
+      }
+    },
+    {
+      "id": "lembrete-apos-um-minuto",
+      "model": "lembrete",
+      "description": "Espera persistida de 60 s.",
+      "input": {
+        "titulo": "Ligar para o fornecedor"
+      },
+      "responses": [],
+      "expect": {
+        "list": "lembretes",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 60,
+        "fields": {
+          "titulo": "Ligar para o fornecedor"
+        }
+      }
+    },
+    {
+      "id": "resumo-da-semana",
+      "model": "resumo-semanal",
+      "description": "Guarda só semana e total.",
+      "input": {},
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "semana": "2026-W52",
+            "totalPedidos": 128,
+            "ticketMedioCentavos": 4590
+          }
+        }
+      ],
+      "expect": {
+        "list": "resumos",
+        "status": "succeeded",
+        "httpCalls": 1,
+        "waitSeconds": 0,
+        "fields": {
+          "semana": "2026-W52",
+          "totalPedidos": 128
+        }
+      }
+    },
+    {
+      "id": "cadastro-com-consentimento",
+      "model": "boas-vindas",
+      "description": "Rascunho após 5 minutos.",
+      "input": {
+        "nome": "Rafa Lima",
+        "email": "rafa@exemplo.test",
+        "consentimento": true
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "rascunho-1",
+            "situacao": "rascunho"
+          }
+        }
+      ],
+      "expect": {
+        "list": "rascunhos",
+        "status": "succeeded",
+        "httpCalls": 1,
+        "waitSeconds": 300,
+        "fields": {
+          "rascunho.situacao": "rascunho"
+        }
+      }
+    },
+    {
+      "id": "cadastro-sem-consentimento",
+      "model": "boas-vindas",
+      "description": "Sem consentimento nada é preparado.",
+      "input": {
+        "nome": "Noa Reis",
+        "email": "noa@exemplo.test",
+        "consentimento": false
+      },
+      "responses": [],
+      "expect": {
+        "list": "sem-consentimento",
+        "status": "succeeded",
+        "httpCalls": 0,
+        "waitSeconds": 0,
+        "fields": {}
+      }
+    }
+  ]
+}

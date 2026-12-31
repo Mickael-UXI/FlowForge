@@ -1,0 +1,118 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "resumo-semanal",
+  "name": "Resumo semanal",
+  "summary": "Toda segunda às 8h, busca os indicadores e guarda a semana e o total de pedidos.",
+  "category": "Operação",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "horario",
+      "type": "trigger.schedule",
+      "label": "Segunda às 8h",
+      "position": {
+        "x": 0,
+        "y": 100
+      },
+      "config": {
+        "cron": "0 8 * * 1",
+        "timezone": "America/Sao_Paulo",
+        "missed": "skip",
+        "overlap": "skip",
+        "sample": {}
+      }
+    },
+    {
+      "id": "buscar",
+      "type": "action.http",
+      "label": "Buscar indicadores",
+      "position": {
+        "x": 320,
+        "y": 100
+      },
+      "config": {
+        "connectionKey": "demo",
+        "method": "GET",
+        "path": "/metricas",
+        "as": "metricas"
+      }
+    },
+    {
+      "id": "campos",
+      "type": "data.map",
+      "label": "Só semana e total",
+      "position": {
+        "x": 640,
+        "y": 0
+      },
+      "config": {
+        "fields": {
+          "semana": "metricas.semana",
+          "totalPedidos": "metricas.totalPedidos"
+        }
+      }
+    },
+    {
+      "id": "guardar",
+      "type": "action.record",
+      "label": "Guardar resumo",
+      "position": {
+        "x": 960,
+        "y": 0
+      },
+      "config": {
+        "list": "resumos"
+      }
+    },
+    {
+      "id": "pendencia",
+      "type": "action.record",
+      "label": "Registrar pendência",
+      "position": {
+        "x": 640,
+        "y": 220
+      },
+      "config": {
+        "list": "pendencias"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "horario-out-buscar",
+      "source": "horario",
+      "sourcePort": "out",
+      "target": "buscar",
+      "targetPort": "in"
+    },
+    {
+      "id": "buscar-out-campos",
+      "source": "buscar",
+      "sourcePort": "out",
+      "target": "campos",
+      "targetPort": "in"
+    },
+    {
+      "id": "buscar-error-pendencia",
+      "source": "buscar",
+      "sourcePort": "error",
+      "target": "pendencia",
+      "targetPort": "in"
+    },
+    {
+      "id": "campos-out-guardar",
+      "source": "campos",
+      "sourcePort": "out",
+      "target": "guardar",
+      "targetPort": "in"
+    },
+    {
+      "id": "campos-error-pendencia",
+      "source": "campos",
+      "sourcePort": "error",
+      "target": "pendencia",
+      "targetPort": "in"
+    }
+  ]
+}

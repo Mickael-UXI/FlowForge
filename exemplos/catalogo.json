@@ -1,0 +1,94 @@
+{
+  "modelos": [
+    {
+      "slug": "triagem-pedidos",
+      "description": "Recebe um pedido por evento, compara o total em centavos e pede revisão quando necessário.",
+      "expected": "Pedido de R$ 500,00: pede revisão e registra em \"revisao\", mesmo após uma falha temporária.",
+      "requirements": [
+        "Conexão com a API de revisão (no ambiente local, a demonstração)",
+        "Sistema que envie o evento assinado, ou o botão de evento de teste"
+      ],
+      "sample": {
+        "pedidoId": "P-1042",
+        "totalCentavos": 50000,
+        "canal": "loja"
+      }
+    },
+    {
+      "slug": "estoque-diario",
+      "description": "Consulta o estoque nos dias úteis e separa o que precisa de reposição.",
+      "expected": "Com 3 unidades registra em \"reposicao\"; com 12, em \"saldo-suficiente\".",
+      "requirements": [
+        "Conexão com a API de estoque (no ambiente local, a demonstração)",
+        "Publicar o fluxo para o agendamento valer"
+      ],
+      "sample": {}
+    },
+    {
+      "slug": "origem-contatos",
+      "description": "Organiza contatos recebidos por evento conforme a origem.",
+      "expected": "Origem \"site\" vai para \"contatos-site\"; valores desconhecidos vão para \"contatos-outros\".",
+      "requirements": [
+        "Sistema que envie o evento assinado, ou o botão de evento de teste"
+      ],
+      "sample": {
+        "nome": "Ana Souza",
+        "origem": "site",
+        "mensagem": "Quero saber mais"
+      }
+    },
+    {
+      "slug": "saude-api",
+      "description": "Acompanha o tempo de resposta de um serviço em intervalos fixos.",
+      "expected": "Resposta acima de 800 ms registra em \"lento\"; sem resposta, em \"indisponibilidade\".",
+      "requirements": [
+        "Conexão com o serviço monitorado (no ambiente local, a demonstração)",
+        "Publicar o fluxo para o agendamento valer"
+      ],
+      "sample": {}
+    },
+    {
+      "slug": "suporte",
+      "description": "Direciona chamados urgentes ao plantão.",
+      "expected": "Prioridade \"urgente\" vai para \"plantao\"; o resto, para \"fila-geral\".",
+      "requirements": [],
+      "sample": {
+        "assunto": "Sistema fora do ar",
+        "prioridade": "urgente"
+      }
+    },
+    {
+      "slug": "lembrete",
+      "description": "Exemplo de espera persistida antes de uma ação.",
+      "expected": "Depois de 1 minuto o lembrete aparece na lista \"lembretes\".",
+      "requirements": [],
+      "sample": {
+        "titulo": "Ligar para o fornecedor"
+      }
+    },
+    {
+      "slug": "resumo-semanal",
+      "description": "Guarda um resumo enxuto dos indicadores da semana.",
+      "expected": "Um registro em \"resumos\" com apenas semana e totalPedidos.",
+      "requirements": [
+        "Conexão com a API de indicadores (no ambiente local, a demonstração)",
+        "Publicar o fluxo para o agendamento valer"
+      ],
+      "sample": {}
+    },
+    {
+      "slug": "boas-vindas",
+      "description": "Só prepara um rascunho de boas-vindas para quem autorizou contato.",
+      "expected": "Com consentimento, um rascunho após 5 minutos; sem consentimento, nada é preparado.",
+      "requirements": [
+        "Conexão com a API de rascunhos (no ambiente local, a demonstração)",
+        "Sistema que envie o evento assinado, ou o botão de evento de teste"
+      ],
+      "sample": {
+        "nome": "Rafa Lima",
+        "email": "rafa@exemplo.test",
+        "consentimento": true
+      }
+    }
+  ]
+}

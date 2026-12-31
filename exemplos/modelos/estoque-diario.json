@@ -1,0 +1,136 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "estoque-diario",
+  "name": "Estoque diário",
+  "summary": "Nos dias úteis às 9h, consulta o estoque e registra se precisa repor.",
+  "category": "Operação",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "horario",
+      "type": "trigger.schedule",
+      "label": "Dias úteis às 9h",
+      "position": {
+        "x": 0,
+        "y": 170
+      },
+      "config": {
+        "cron": "0 9 * * 1-5",
+        "timezone": "America/Sao_Paulo",
+        "missed": "skip",
+        "overlap": "skip",
+        "sample": {}
+      }
+    },
+    {
+      "id": "consultar",
+      "type": "action.http",
+      "label": "Consultar estoque",
+      "position": {
+        "x": 320,
+        "y": 170
+      },
+      "config": {
+        "connectionKey": "demo",
+        "method": "GET",
+        "path": "/estoque",
+        "as": "estoque"
+      }
+    },
+    {
+      "id": "saldo",
+      "type": "flow.if",
+      "label": "Menos de 5 unidades?",
+      "position": {
+        "x": 640,
+        "y": 130
+      },
+      "config": {
+        "path": "estoque.disponiveis",
+        "op": "lt",
+        "value": 5
+      }
+    },
+    {
+      "id": "repor",
+      "type": "action.record",
+      "label": "Registrar reposição",
+      "position": {
+        "x": 960,
+        "y": 0
+      },
+      "config": {
+        "list": "reposicao"
+      }
+    },
+    {
+      "id": "suficiente",
+      "type": "action.record",
+      "label": "Registrar saldo suficiente",
+      "position": {
+        "x": 960,
+        "y": 170
+      },
+      "config": {
+        "list": "saldo-suficiente"
+      }
+    },
+    {
+      "id": "pendencia",
+      "type": "action.record",
+      "label": "Registrar pendência",
+      "position": {
+        "x": 640,
+        "y": 340
+      },
+      "config": {
+        "list": "pendencias"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "horario-out-consultar",
+      "source": "horario",
+      "sourcePort": "out",
+      "target": "consultar",
+      "targetPort": "in"
+    },
+    {
+      "id": "consultar-out-saldo",
+      "source": "consultar",
+      "sourcePort": "out",
+      "target": "saldo",
+      "targetPort": "in"
+    },
+    {
+      "id": "consultar-error-pendencia",
+      "source": "consultar",
+      "sourcePort": "error",
+      "target": "pendencia",
+      "targetPort": "in"
+    },
+    {
+      "id": "saldo-true-repor",
+      "source": "saldo",
+      "sourcePort": "true",
+      "target": "repor",
+      "targetPort": "in"
+    },
+    {
+      "id": "saldo-false-suficiente",
+      "source": "saldo",
+      "sourcePort": "false",
+      "target": "suficiente",
+      "targetPort": "in"
+    },
+    {
+      "id": "saldo-error-pendencia",
+      "source": "saldo",
+      "sourcePort": "error",
+      "target": "pendencia",
+      "targetPort": "in"
+    }
+  ]
+}

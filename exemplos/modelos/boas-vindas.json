@@ -1,0 +1,159 @@
+{
+  "format": "flowforge",
+  "schemaVersion": 1,
+  "id": "boas-vindas",
+  "name": "Boas-vindas com consentimento",
+  "summary": "Com consentimento, prepara um rascunho 5 minutos após o cadastro. Nenhuma mensagem é enviada.",
+  "category": "Marketing",
+  "locale": "pt-BR",
+  "nodes": [
+    {
+      "id": "cadastro",
+      "type": "trigger.webhook",
+      "label": "Novo cadastro",
+      "position": {
+        "x": 0,
+        "y": 170
+      },
+      "config": {
+        "event": "cadastro.criado",
+        "sample": {
+          "nome": "Rafa Lima",
+          "email": "rafa@exemplo.test",
+          "consentimento": true
+        }
+      }
+    },
+    {
+      "id": "consentimento",
+      "type": "flow.if",
+      "label": "Autorizou contato?",
+      "position": {
+        "x": 320,
+        "y": 170
+      },
+      "config": {
+        "path": "consentimento",
+        "op": "eq",
+        "value": true
+      }
+    },
+    {
+      "id": "espera",
+      "type": "flow.wait",
+      "label": "Aguardar 5 minutos",
+      "position": {
+        "x": 640,
+        "y": 60
+      },
+      "config": {
+        "seconds": 300
+      }
+    },
+    {
+      "id": "preparar",
+      "type": "action.http",
+      "label": "Preparar rascunho",
+      "position": {
+        "x": 960,
+        "y": 60
+      },
+      "config": {
+        "connectionKey": "demo",
+        "method": "POST",
+        "path": "/boas-vindas",
+        "as": "rascunho",
+        "body": {
+          "nome": "nome"
+        }
+      }
+    },
+    {
+      "id": "guardar",
+      "type": "action.record",
+      "label": "Guardar rascunho",
+      "position": {
+        "x": 1280,
+        "y": 0
+      },
+      "config": {
+        "list": "rascunhos"
+      }
+    },
+    {
+      "id": "pendencia",
+      "type": "action.record",
+      "label": "Registrar pendência",
+      "position": {
+        "x": 1280,
+        "y": 190
+      },
+      "config": {
+        "list": "pendencias"
+      }
+    },
+    {
+      "id": "recusado",
+      "type": "action.record",
+      "label": "Sem consentimento",
+      "position": {
+        "x": 640,
+        "y": 340
+      },
+      "config": {
+        "list": "sem-consentimento"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "cadastro-out-consentimento",
+      "source": "cadastro",
+      "sourcePort": "out",
+      "target": "consentimento",
+      "targetPort": "in"
+    },
+    {
+      "id": "consentimento-true-espera",
+      "source": "consentimento",
+      "sourcePort": "true",
+      "target": "espera",
+      "targetPort": "in"
+    },
+    {
+      "id": "consentimento-false-recusado",
+      "source": "consentimento",
+      "sourcePort": "false",
+      "target": "recusado",
+      "targetPort": "in"
+    },
+    {
+      "id": "consentimento-error-recusado",
+      "source": "consentimento",
+      "sourcePort": "error",
+      "target": "recusado",
+      "targetPort": "in"
+    },
+    {
+      "id": "espera-out-preparar",
+      "source": "espera",
+      "sourcePort": "out",
+      "target": "preparar",
+      "targetPort": "in"
+    },
+    {
+      "id": "preparar-out-guardar",
+      "source": "preparar",
+      "sourcePort": "out",
+      "target": "guardar",
+      "targetPort": "in"
+    },
+    {
+      "id": "preparar-error-pendencia",
+      "source": "preparar",
+      "sourcePort": "error",
+      "target": "pendencia",
+      "targetPort": "in"
+    }
+  ]
+}
