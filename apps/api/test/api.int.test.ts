@@ -215,6 +215,7 @@ describe('flows', () => {
     expect(first.statusCode).toBe(202);
     expect((await send(good)).json()).toMatchObject({ duplicate: true, runId: first.json().runId });
     expect((await ana.call('GET', '/v1/runs')).body.items).toHaveLength(1);
+    expect((await ana.call('GET', `/v1/runs/${first.json().runId}`)).body).toMatchObject({ eventId: 'evt-http-1' });
     const again = await ana.call('GET', `/v1/workflows/${flow.id}`);
     expect(JSON.stringify(again.body)).not.toContain(secret);
   });
@@ -271,6 +272,17 @@ describe('history (T17)', () => {
     const [left, right] = [await run('urgente'), await run('normal')];
     const compared = await ana.call('GET', `/v1/compare?left=${left}&right=${right}`);
     expect(compared.body.comparison.divergence).toMatchObject({ reason: 'decision', left: { port: 'true' }, right: { port: 'false' } });
+  });
+});
+
+describe('template library', () => {
+  it('continues the list from the cursor it returned', async () => {
+    const ana = await signUp('ana@example.com');
+    const first = (await ana.call('GET', '/v1/templates?limit=3')).body;
+    const next = (await ana.call('GET', `/v1/templates?limit=3&cursor=${first.nextCursor}`)).body;
+    const slugs = (page: { items: { slug: string }[] }) => page.items.map((item) => item.slug);
+    expect(slugs(next)).toHaveLength(3);
+    expect(slugs(next).filter((slug) => slugs(first).includes(slug))).toEqual([]);
   });
 });
 

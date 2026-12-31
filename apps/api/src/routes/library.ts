@@ -44,14 +44,14 @@ export function libraryRoutes(app: FastifyInstance, services: Services, access: 
         querystring: workspaceQuery.extend({
           search: z.string().max(100).optional(),
           category: z.string().max(40).optional(),
-          offset: z.coerce.number().int().min(0).default(0),
+          cursor: z.coerce.number().int().min(0).default(0),
           limit: z.coerce.number().int().min(1).max(50).default(24),
         }),
       },
     },
     async (request) => {
       await access.actor(request);
-      const { search, category, offset, limit } = request.query;
+      const { search, category, cursor: offset, limit } = request.query;
       const term = search ? `%${search.replace(/[\\%_]/g, '\\$&')}%` : null;
       const rows = await db
         .select()

@@ -1,4 +1,4 @@
-import { connection, outputRecord, run, runEvent, stepAttempt, stepRun, workflow, workflowVersion, draft, type Database } from '@flowforge/db';
+import { connection, type Database, draft, outputRecord, run, runEvent, stepAttempt, stepRun, triggerDelivery, workflow, workflowVersion } from '@flowforge/db';
 import {
   isTerminal,
   maskSensitive,
@@ -72,10 +72,11 @@ export async function findRun(db: Database, workspaceId: string, runId: string) 
 export async function loadRunDetail(db: Database, workspaceId: string, runId: string, maskedKeys: string[]): Promise<RunDetail> {
   const found = await findRun(db, workspaceId, runId);
   const row = found.run;
-  const [steps, attempts, records] = await Promise.all([
+  const [steps, attempts, records, [delivery]] = await Promise.all([
     db.select().from(stepRun).where(eq(stepRun.runId, runId)).orderBy(asc(stepRun.position)),
     db.select().from(stepAttempt).where(eq(stepAttempt.runId, runId)).orderBy(asc(stepAttempt.number)),
     db.select().from(outputRecord).where(eq(outputRecord.runId, runId)).orderBy(asc(outputRecord.createdAt)),
+    db.select({ eventId: triggerDelivery.eventId }).from(triggerDelivery).where(eq(triggerDelivery.runId, runId)),
   ]);
   const views: StepView[] = steps.map((step) => ({
     nodeId: step.nodeId,
@@ -107,6 +108,7 @@ export async function loadRunDetail(db: Database, workspaceId: string, runId: st
   const payloadRemoved = Boolean(row.payloadRemovedAt);
   return {
     ...toRunSummary(row, found.name),
+    eventId: delivery?.eventId ?? null,
     document: row.snapshot,
     input: maskSensitive(row.input, maskedKeys),
     error: row.error,

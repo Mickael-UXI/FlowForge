@@ -24,6 +24,14 @@ describe('compareRuns', () => {
     expect(compareRuns(run(50000, 'true'), run(50000, 'true')).divergence).toBeNull();
   });
 
+  it('says what each block did on each side', () => {
+    const blocks = compareRuns(run(50000, 'true'), run(50000, 'false')).blocks;
+    const byId = Object.fromEntries(blocks.map((block) => [block.nodeId, block]));
+    expect(byId.check).toMatchObject({ change: 'same', left: { port: 'true' }, right: { port: 'false' } });
+    expect(byId.review).toMatchObject({ left: { status: 'succeeded' }, right: null });
+    expect(byId.normal).toMatchObject({ left: null, right: { status: 'succeeded' } });
+  });
+
   it('marks blocks that only exist on one side', () => {
     const left = run(50000, 'true');
     const right = run(50000, 'true');

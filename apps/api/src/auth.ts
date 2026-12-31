@@ -6,6 +6,9 @@ import type { Mailer } from './mail';
 
 const HOUR = 60 * 60;
 
+/** Set by the HTTP layer on every authentication request. */
+export const CLIENT_IP_HEADER = 'x-flowforge-client-ip';
+
 export function createAuth(db: Database, config: ApiConfig, sendMail: Mailer) {
   return betterAuth({
     appName: 'FlowForge',
@@ -35,7 +38,11 @@ export function createAuth(db: Database, config: ApiConfig, sendMail: Mailer) {
       max: 120,
       customRules: { '/sign-in/email': { window: 60, max: 10 }, '/request-password-reset': { window: 60, max: 5 } },
     },
-    advanced: { cookiePrefix: 'flowforge', useSecureCookies: config.webUrl.startsWith('https://') },
+    advanced: {
+      cookiePrefix: 'flowforge',
+      useSecureCookies: config.webUrl.startsWith('https://'),
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+    },
     telemetry: { enabled: false },
   });
 }

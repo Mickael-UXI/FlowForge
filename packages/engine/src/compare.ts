@@ -15,11 +15,21 @@ export interface ComparableRun {
 
 export type BlockChange = 'same' | 'changed' | 'added' | 'removed' | 'unpaired';
 
+/** How a block ended in one execution. */
+export interface BlockOutcome {
+  status: string;
+  port: string | null;
+}
+
 export interface ComparedBlock {
   nodeId: string;
   label: string;
   type: NodeType;
+  /** Difference between the two drawings. */
   change: BlockChange;
+  /** Null when the block did not run on that side. */
+  left: BlockOutcome | null;
+  right: BlockOutcome | null;
 }
 
 export interface DivergenceSide {
@@ -43,10 +53,23 @@ export interface Comparison {
   divergence: Divergence | null;
 }
 
-function compareBlocks(left: FlowDocument, right: FlowDocument): ComparedBlock[] {
+function compareBlocks(leftRun: ComparableRun, rightRun: ComparableRun): ComparedBlock[] {
+  const left = leftRun.document;
+  const right = rightRun.document;
   const before = new Map(left.nodes.map((node) => [node.id, node]));
   const after = new Map(right.nodes.map((node) => [node.id, node]));
-  const block = (node: FlowNode, change: BlockChange): ComparedBlock => ({ nodeId: node.id, label: node.label, type: node.type, change });
+  const outcome = (run: ComparableRun, id: string): BlockOutcome | null => {
+    const step = run.steps.find((item) => item.nodeId === id);
+    return step ? { status: step.status, port: step.port } : null;
+  };
+  const block = (node: FlowNode, change: BlockChange): ComparedBlock => ({
+    nodeId: node.id,
+    label: node.label,
+    type: node.type,
+    change,
+    left: outcome(leftRun, node.id),
+    right: outcome(rightRun, node.id),
+  });
   const blocks = left.nodes.map((node) => {
     const other = after.get(node.id);
     if (!other) return block(node, 'removed');
@@ -83,5 +106,5 @@ export function compareRuns(left: ComparableRun, right: ComparableRun): Comparis
     const node = left.document.nodes.find((item) => item.id === nodeId) ?? right.document.nodes.find((item) => item.id === nodeId);
     divergence = { index, nodeId, label: node?.label ?? nodeId, reason, left: side(left, a), right: side(right, b) };
   }
-  return { blocks: compareBlocks(left.document, right.document), divergence };
+  return { blocks: compareBlocks(left, right), divergence };
 }
