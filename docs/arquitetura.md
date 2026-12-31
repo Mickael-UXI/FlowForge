@@ -19,7 +19,9 @@ eventos gravados pelo executor, não de uma simulação no navegador.
 ## Como uma execução anda
 
 1. Um teste, um evento assinado ou um horário grava a execução e uma linha na *outbox*, na mesma transação.
-2. O despachante publica na fila (Redis/BullMQ) apenas o identificador da execução.
+2. O PostgreSQL avisa o worker (`LISTEN`/`NOTIFY`) assim que a transação é confirmada, e o despachante
+   publica na fila (Redis/BullMQ) apenas identificadores. A varredura a cada 250 ms continua como garantia
+   para o caso de um aviso se perder.
 3. O worker toma a execução com uma concessão temporária, executa um bloco por vez e grava passo,
    tentativa, efeito e evento.
 4. Esperas viram temporizadores no banco. Nenhum processo fica dormindo, então reiniciar o worker não
@@ -58,3 +60,9 @@ execução em andamento nem o histórico.
 100 blocos e 200 ligações por fluxo; webhook de até 64 KB; dados de até 256 KB e 12 níveis; resposta HTTP
 de até 256 KB; tempo limite HTTP entre 0,5 e 30 s (padrão 10 s); espera de até 7 dias; execução de até
 14 dias; 4 chamadas simultâneas por workspace e 10 por segundo por conexão em cada worker.
+
+Cada worker processa até 5 execuções ao mesmo tempo, no máximo 4 delas do mesmo workspace: uma integração
+lenta de uma equipe deixa sempre um lugar livre para as outras.
+
+O editor envia um salvamento por vez, cada um sobre a revisão devolvida pelo anterior, e salva o que estiver
+pendente ao sair da tela.

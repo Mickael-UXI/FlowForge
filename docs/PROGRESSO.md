@@ -11,12 +11,12 @@ Sequência completa do CI executada em um clone novo, sem `.env` e com banco vaz
 | --- | --- |
 | `pnpm install --frozen-lockfile` | concluído |
 | `pnpm lint` e `pnpm typecheck` | sem erros |
-| `pnpm test` | 168 testes de unidade aprovados |
+| `pnpm test` | 172 testes de unidade aprovados |
 | `pnpm conferir` | 18 de 18 cenários |
-| `pnpm test:integration` | 56 aprovados |
+| `pnpm test:integration` | 73 aprovados |
 | `pnpm setup:local` e `pnpm build` | concluídos |
 | `pnpm start` + `pnpm smoke` | site, API e uma execução pelo worker compilado |
-| `pnpm test:e2e` | 14 aprovados |
+| `pnpm test:e2e` | 21 aprovados |
 | `pnpm demo` | todas as conferências aprovadas |
 
 Separadamente, `infra/docker-compose.yml` subiu PostgreSQL e Redis saudáveis, criou o banco de testes e,
@@ -67,9 +67,12 @@ O kit de oito modelos, `cenarios.json` e `conferir.mjs` foi escrito junto com o 
 - Botões e campos usavam a fonte padrão do navegador.
 - Teclas digitadas logo após o atalho `/` podiam cair fora da busca.
 
+A revisão técnica posterior corrigiu mais sete ocorrências, entre elas três de perda ou conflito de rascunho no
+editor. Estão registradas, com a matriz dos 40 critérios e as medições, em
+[REVISAO-FLOWFORGE.md](REVISAO-FLOWFORGE.md).
+
 ## Pendente ou não verificado
 
-- Execução do workflow de CI no GitHub: o branch não foi enviado. A sequência foi reproduzida localmente.
 - Chamadas a APIs externas reais e envio de e-mail por SMTP.
 - Implantação em servidor: hospedagem, TLS, proxy reverso, backup e monitoramento.
 - Versões mais novas das *actions* do CI (o workflow usa as tags `v4`).
@@ -77,4 +80,4 @@ O kit de oito modelos, `cenarios.json` e `conferir.mjs` foi escrito junto com o 
 
 ## Próxima ação verificável
 
-Enviar o branch ao GitHub e conferir a execução do workflow **CI** na aba *Actions*.
+Aplicar o novo desenho da interface e repetir os testes de navegador e as medições de tela (B01, B02 e B07).
