@@ -1,0 +1,15 @@
+{
+  "name": "@flowforge/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@flowforge/connectors": "workspace:*",
+    "@flowforge/db": "workspace:*",
+    "@flowforge/engine": "workspace:*",
+    "bullmq": "6.9.11",
+    "drizzle-orm": "0.45.4",
+    "ioredis": "5.11.1"
+  }
+}

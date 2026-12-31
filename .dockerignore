@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/dist
+.git
+.env
+.env.*
+!.env.example
+.local
+prompts
+transcripts
+playwright-report
+test-results
+.*
+!.env.example
+!.nvmrc
