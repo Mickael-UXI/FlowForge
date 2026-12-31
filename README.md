@@ -86,6 +86,7 @@ pnpm conferir           # 18 cenários dos modelos
 pnpm test:integration   # precisa de PostgreSQL (banco flowforge_test)
 pnpm test:e2e           # navegador; usa o ambiente de `pnpm dev`
 pnpm build && pnpm start
+pnpm smoke              # com os serviços no ar: site, API e uma execução pelo worker
 ```
 
 A situação de cada critério de aceitação está em [docs/PROGRESSO.md](docs/PROGRESSO.md).

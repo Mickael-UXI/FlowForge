@@ -54,6 +54,12 @@ jobs:
       - name: Ambiente local (segredos novos, banco e dados de demonstração)
         run: pnpm setup:local
       - run: pnpm build
+      - name: Os serviços compilados sobem e executam
+        run: |
+          setsid pnpm start > start.log 2>&1 &
+          server=$!
+          pnpm smoke || { cat start.log; kill -- -"$server"; exit 1; }
+          kill -- -"$server"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - name: Demonstração guiada no ambiente completo
