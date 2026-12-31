@@ -1,0 +1,35 @@
+# PostgreSQL and Redis for local development. Credentials are public, local-only
+# values that match .env.example; both ports listen on this machine only.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: flowforge
+      POSTGRES_PASSWORD: flowforge
+      POSTGRES_DB: flowforge
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - flowforge-postgres:/var/lib/postgresql/data
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U flowforge']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - flowforge-redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  flowforge-postgres:
+  flowforge-redis:

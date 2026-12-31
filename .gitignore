@@ -18,6 +18,7 @@ screenshots/
 # personal assistant configuration, prompts and transcripts stay out of version control
 .claude/
 CLAUDE.md
+AGENTS.md
 *.skill
 *.skill.txt
 prompts/
